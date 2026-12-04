@@ -53,6 +53,7 @@ const DESENHOS = {
       <circle cx="15" cy="7.8" r="1" />
     </g>
   ),
+  editar: <path {...P} d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4" />,
   check: <path {...P} strokeWidth={2.4} d="M5 12.5l4.5 4.5L19 7.5" />,
 } as const
 

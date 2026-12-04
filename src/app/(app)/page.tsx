@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Foto from '@/components/Foto'
+import Icone from '@/components/Icone'
 import MedidorOrcamento from '@/components/MedidorOrcamento'
 import SeletorMes from '@/components/SeletorMes'
 import GraficoPorTipo from '@/components/graficos/GraficoPorTipo'
@@ -9,6 +10,7 @@ import { formatBRL } from '@/lib/dinheiro'
 import { hojeISO, mesAtual, ultimoDiaDoMes, type Mes } from '@/lib/mes'
 import { FORA_DO_CARTAO, resumoDoMes, totaisPorCartao } from '@/lib/resumo'
 import { rotuloParcela } from '@/lib/fatura'
+import { linkGasto } from '@/lib/navegacao'
 
 function mesValido(v: unknown): v is Mes {
   return typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)
@@ -90,7 +92,7 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
           <ul className="cartao space-y-0.5 py-2">
             {parcelas.map((p, i) => (
               <li key={`${p.gastoId}-${p.numero}`} className="anima-item" style={{ '--i': i } as React.CSSProperties}>
-                <Link href={`/gastos/${p.gastoId}`} className="linha-toque flex items-center gap-3 py-2.5 text-sm">
+                <Link href={linkGasto(p.gastoId, `/?mes=${mes}`)} className="linha-toque flex items-center gap-3 py-2.5 text-sm">
                   <Foto url={fotosTipo.get(p.tipoId)} tamanho={36} nome={p.tipoNome} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{p.descricao || p.tipoNome}</span>
@@ -101,6 +103,7 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
                     </span>
                   </span>
                   <span className="font-bold">{formatBRL(p.valorCentavos)}</span>
+                  <Icone nome="avancar" className="-ml-1 h-4 w-4 shrink-0 text-apagado" />
                 </Link>
               </li>
             ))}

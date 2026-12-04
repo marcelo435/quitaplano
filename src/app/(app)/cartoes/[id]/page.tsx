@@ -2,11 +2,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Cabecalho from '@/components/Cabecalho'
 import CartaoVisual from '@/components/CartaoVisual'
+import Icone from '@/components/Icone'
 import { exigirUsuario } from '@/lib/supabase/server'
 import { carregarFaturasCartao, urlsAssinadas } from '@/lib/dados'
 import { formatBRL } from '@/lib/dinheiro'
 import { addMeses, mesAtual, nomeMes } from '@/lib/mes'
 import { rotuloParcela } from '@/lib/fatura'
+import { linkGasto } from '@/lib/navegacao'
 
 export default async function AbaCartao({ params }: PageProps<'/cartoes/[id]'>) {
   const { id } = await params
@@ -46,14 +48,17 @@ export default async function AbaCartao({ params }: PageProps<'/cartoes/[id]'>) 
               <ul className="mt-3 divide-y divide-linha">
                 {f.parcelas.map((p) => (
                   <li key={`${p.gastoId}-${p.numero}`}>
-                    <Link href={`/gastos/${p.gastoId}`} className="linha-toque flex items-center justify-between gap-3 py-2 text-sm">
+                    <Link href={linkGasto(p.gastoId, `/cartoes/${id}`)} className="linha-toque flex items-center justify-between gap-3 py-2 text-sm">
                       <span className="flex min-w-0 items-center gap-2">
                         <span className="truncate">{p.descricao || p.tipoNome}</span>
                         {rotuloParcela(p) && (
                           <span className="shrink-0 rounded-md bg-painel-alto px-1.5 py-0.5 text-xs font-semibold text-suave">{rotuloParcela(p)}</span>
                         )}
                       </span>
-                      <span className="tabular-nums">{formatBRL(p.valorCentavos)}</span>
+                      <span className="flex shrink-0 items-center gap-1 tabular-nums">
+                        {formatBRL(p.valorCentavos)}
+                        <Icone nome="avancar" className="h-4 w-4 text-apagado" />
+                      </span>
                     </Link>
                   </li>
                 ))}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addMeses, dataValida, mesCurto, mesDeData, mesParaData, nomeMes, opcoesAno, ultimoDiaDoMes } from '@/lib/mes'
+import { addMeses, dataPorExtenso, dataValida, mesCurto, mesDeData, mesParaData, nomeMes, opcoesAno, ultimoDiaDoMes } from '@/lib/mes'
 
 describe('mes', () => {
   test('mesDeData', () => expect(mesDeData('2026-12-04')).toBe('2026-12'))
@@ -48,4 +48,9 @@ describe('opcoesAno', () => {
 test('mesCurto mostra mês abreviado e ano com dois dígitos', () => {
   expect(mesCurto('2026-12')).toBe('dez/26')
   expect(mesCurto('2027-03')).toBe('mar/27')
+})
+
+test('dataPorExtenso', () => {
+  expect(dataPorExtenso('2026-12-04')).toBe('4 de dezembro de 2026')
+  expect(dataPorExtenso('2027-03-31')).toBe('31 de março de 2027')
 })

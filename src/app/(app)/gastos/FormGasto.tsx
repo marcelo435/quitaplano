@@ -34,9 +34,11 @@ type Props = {
   cartaoInicial?: string | null
   /** Valores sugeridos para um gasto novo (ex.: item da lista Quero que foi comprado). */
   sugestao?: { descricao: string; valorCentavos: number; tipoId: string | null; categoriaId: string | null }
+  /** Edição: tela para onde a ficha do gasto volta depois de salvar. */
+  voltarPara?: string
 }
 
-export default function FormGasto({ tipos, cartoes, hoje, gasto, fotoUrl, cartaoInicial, sugestao }: Props) {
+export default function FormGasto({ tipos, cartoes, hoje, gasto, fotoUrl, cartaoInicial, sugestao, voltarPara }: Props) {
   const [fotoEnviando, setFotoEnviando] = useState(false)
   const [tipoId, setTipoId] = useState(gasto?.tipo_id ?? sugestao?.tipoId ?? '')
   const [valorCentavos, setValorCentavos] = useState<number | null>(gasto?.valor_centavos ?? sugestao?.valorCentavos ?? null)
@@ -51,6 +53,7 @@ export default function FormGasto({ tipos, cartoes, hoje, gasto, fotoUrl, cartao
   return (
     <form onSubmit={acao} className="cartao space-y-5">
       {gasto && <input type="hidden" name="id" value={gasto.id} />}
+      {voltarPara && <input type="hidden" name="de" value={voltarPara} />}
       {travado && (
         <p className="aviso">
           Parcelamento encerrado na parcela {gasto!.encerrado_na_parcela}. Valor, data, cartão e parcelas não podem mais ser alterados.

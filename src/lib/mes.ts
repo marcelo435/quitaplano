@@ -51,6 +51,11 @@ export function nomeMes(mes: Mes): string {
   return `${NOMES_MESES[m - 1]} de ${ano}`
 }
 
+/** '2026-12-04' → '4 de dezembro de 2026'. */
+export function dataPorExtenso(iso: string): string {
+  return `${Number(iso.slice(8, 10))} de ${nomeMes(mesDeData(iso))}`
+}
+
 /** 'dez/26': para rótulos de gráfico. */
 export function mesCurto(mes: Mes): string {
   const [ano, m] = partes(mes)

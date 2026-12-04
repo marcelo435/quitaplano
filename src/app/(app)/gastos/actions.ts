@@ -7,6 +7,7 @@ import { removerFoto } from '@/lib/imagem'
 import { parseValorBRL, parseValorOuZeroBRL } from '@/lib/dinheiro'
 import { gerarParcelas, MAX_PARCELAS, precisaRegerarParcelas, type RegraCartao } from '@/lib/fatura'
 import { dataValida, mesDeData, mesParaData } from '@/lib/mes'
+import { linkGasto, voltarSeguro } from '@/lib/navegacao'
 import { enviandoFoto, MSG_AGUARDE_FOTO, texto, type EstadoForm } from '@/lib/form'
 
 export async function salvarGasto(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
@@ -94,6 +95,11 @@ export async function salvarGasto(_: EstadoForm, fd: FormData): Promise<EstadoFo
     mesDestino = p1 ? mesDeData(p1.mes_referencia) : mesDeData(dataCompra)
   }
   revalidatePath('/', 'layout')
+  if (id) {
+    // Editou: volta para a ficha do gasto, que lembra de onde a pessoa veio.
+    const de = voltarSeguro(texto(fd, 'de'), '')
+    redirect(de ? linkGasto(id, de) : `/gastos/${id}`)
+  }
   redirect(`/?mes=${mesDestino}`)
 }
 
