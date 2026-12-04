@@ -1,7 +1,7 @@
 /** Mês no formato 'YYYY-MM'. */
 export type Mes = string
 
-const NOMES = [
+export const NOMES_MESES = [
   'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
   'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
 ]
@@ -38,7 +38,7 @@ export function ultimoDiaDoMes(mes: Mes): number {
 
 export function nomeMes(mes: Mes): string {
   const [ano, m] = partes(mes)
-  return `${NOMES[m - 1]} de ${ano}`
+  return `${NOMES_MESES[m - 1]} de ${ano}`
 }
 
 /** Data de hoje (YYYY-MM-DD) no fuso de São Paulo. */
@@ -48,4 +48,12 @@ export function hojeISO(): string {
 
 export function mesAtual(): Mes {
   return mesDeData(hojeISO())
+}
+
+/** Anos para o seletor de mês: de 5 antes a 2 depois do mês atual, mais o ano escolhido se estiver fora. */
+export function opcoesAno(escolhido: Mes, atual: Mes): number[] {
+  const [anoAtual] = partes(atual)
+  const anos = new Set<number>([partes(escolhido)[0]])
+  for (let a = anoAtual - 5; a <= anoAtual + 2; a++) anos.add(a)
+  return [...anos].sort((a, b) => a - b)
 }
