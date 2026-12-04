@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/db'
 import { BUCKET_FOTOS } from './imagem'
 import { addMeses, mesDeData, mesParaData, type Mes } from './mes'
+import type { ParcelaComInfo, Renda } from './resumo'
 
 /** Gera URLs assinadas (1 h) para as fotos privadas. Chave = path. */
 export async function urlsAssinadas(supabase: SupabaseClient, paths: (string | null | undefined)[]) {
@@ -70,4 +71,42 @@ export async function carregarOpcoesGasto(supabase: Cliente) {
     tipos: (tipos ?? []).map((t) => ({ id: t.id, nome: t.nome, fotoUrl: t.foto_path ? urls.get(t.foto_path) ?? null : null })),
     cartoes: cartoes ?? [],
   }
+}
+
+export type ParcelaDetalhe = ParcelaComInfo & {
+  gastoId: string
+  descricao: string
+  numero: number
+  numParcelas: number
+  dataCompra: string
+}
+
+export async function carregarParcelas(supabase: Cliente, de: Mes, ate: Mes): Promise<ParcelaDetalhe[]> {
+  const { data, error } = await supabase
+    .from('parcelas')
+    .select('gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, data_compra, tipo_id, cartao_id, tipos(nome), cartoes(nome))')
+    .gte('mes_referencia', mesParaData(de))
+    .lte('mes_referencia', mesParaData(ate))
+  if (error) throw error
+  return (data ?? [])
+    .map((p) => ({
+      valorCentavos: p.valor_centavos,
+      mesReferencia: mesDeData(p.mes_referencia),
+      tipoId: p.gastos.tipo_id,
+      tipoNome: p.gastos.tipos?.nome ?? '',
+      cartaoId: p.gastos.cartao_id,
+      cartaoNome: p.gastos.cartoes?.nome ?? null,
+      gastoId: p.gasto_id,
+      descricao: p.gastos.descricao,
+      numero: p.numero,
+      numParcelas: p.gastos.num_parcelas,
+      dataCompra: p.gastos.data_compra,
+    }))
+    .sort((a, b) => b.dataCompra.localeCompare(a.dataCompra) || a.gastoId.localeCompare(b.gastoId))
+}
+
+export async function carregarRendas(supabase: Cliente): Promise<Renda[]> {
+  const { data, error } = await supabase.from('rendas').select('mes, valor_centavos').order('mes', { ascending: false })
+  if (error) throw error
+  return (data ?? []).map((r) => ({ mes: mesDeData(r.mes), valorCentavos: r.valor_centavos }))
 }
