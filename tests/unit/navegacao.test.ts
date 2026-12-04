@@ -11,3 +11,13 @@ test('recusa endereço de fora e valores estranhos', () => {
     expect(voltarSeguro(v, '/padrao')).toBe('/padrao')
   }
 })
+
+test('recusa caracteres invisíveis que o navegador apaga e viram //site', () => {
+  for (const v of ['/\t/mal.com', '/\n/mal.com', '/\r/mal.com', '/\u0000/mal.com', '/\u007f/mal.com']) {
+    expect(voltarSeguro(v, '/padrao')).toBe('/padrao')
+  }
+})
+
+test('mantém busca e âncora do caminho', () => {
+  expect(voltarSeguro('/graficos?mes=2026-12#tipo-1', '/')).toBe('/graficos?mes=2026-12#tipo-1')
+})
