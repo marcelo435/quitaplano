@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addMeses, dataValida, mesDeData, mesParaData, nomeMes, ultimoDiaDoMes } from '@/lib/mes'
+import { addMeses, dataValida, mesDeData, mesParaData, nomeMes, opcoesAno, ultimoDiaDoMes } from '@/lib/mes'
 
 describe('mes', () => {
   test('mesDeData', () => expect(mesDeData('2026-12-04')).toBe('2026-12'))
@@ -33,5 +33,12 @@ describe('dataValida', () => {
     expect(dataValida('2026-05-00')).toBe(false)
     expect(dataValida('04/12/2026')).toBe(false)
     expect(dataValida('')).toBe(false)
+
+describe('opcoesAno', () => {
+  test('vai de 5 anos antes a 2 depois do ano atual', () => {
+    expect(opcoesAno('2026-12', '2026-12')).toEqual([2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028])
+  })
+  test('inclui o ano do mês escolhido mesmo fora da faixa', () => {
+    expect(opcoesAno('2015-03', '2026-12')).toEqual([2015, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028])
   })
 })
