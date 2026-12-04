@@ -69,7 +69,7 @@ export async function carregarFaturasCartao(supabase: Cliente, cartaoId: string,
 export async function carregarOpcoesGasto(supabase: Cliente) {
   const [{ data: tipos }, { data: cartoes }] = await Promise.all([
     supabase.from('tipos').select('id, nome, foto_path, categorias(id, nome)').order('nome').order('nome', { referencedTable: 'categorias' }),
-    supabase.from('cartoes').select('id, nome').order('nome'),
+    supabase.from('cartoes').select('id, nome, dia_fechamento, dia_vencimento').order('nome'),
   ])
   const urls = await urlsAssinadas(supabase, (tipos ?? []).map((t) => t.foto_path))
   return {

@@ -7,9 +7,11 @@ function centavosParaTexto(c: number) {
   return (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-type Props = { name: string; id?: string; rotulo?: string; valorInicialCentavos?: number | null; obrigatorio?: boolean; autoFocus?: boolean; aceitaZero?: boolean }
+type Props = { name: string; id?: string; rotulo?: string; valorInicialCentavos?: number | null; obrigatorio?: boolean; autoFocus?: boolean; aceitaZero?: boolean
+  /** Avisa o valor em centavos a cada digitação (null se vazio ou inválido). */
+  onChange?: (centavos: number | null) => void }
 
-export default function CampoValor({ name, id = name, rotulo = 'Valor', valorInicialCentavos, obrigatorio = true, autoFocus, aceitaZero = false }: Props) {
+export default function CampoValor({ name, id = name, rotulo = 'Valor', valorInicialCentavos, obrigatorio = true, autoFocus, aceitaZero = false, onChange }: Props) {
   const [texto, setTexto] = useState(valorInicialCentavos ? centavosParaTexto(valorInicialCentavos) : '')
   const invalido = texto.trim() !== '' && (aceitaZero ? parseValorOuZeroBRL(texto) : parseValorBRL(texto)) === null
   return (
@@ -26,7 +28,10 @@ export default function CampoValor({ name, id = name, rotulo = 'Valor', valorIni
           required={obrigatorio}
           autoFocus={autoFocus}
           value={texto}
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => {
+            setTexto(e.target.value)
+            onChange?.((aceitaZero ? parseValorOuZeroBRL : parseValorBRL)(e.target.value))
+          }}
           className={`campo pl-10 text-lg ${invalido ? 'border-alerta' : ''}`}
           aria-invalid={invalido}
         />

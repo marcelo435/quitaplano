@@ -67,14 +67,14 @@ isOneToOne: false
                   ]
                 },"gastos": {
                   Row: {
-                    "cartao_id": string | null,"categoria_id": string | null,"created_at": string,"data_compra": string,"descricao": string,"encerrado_na_parcela": number | null,"foto_path": string | null,"id": string,"num_parcelas": number,"tipo_id": string,"user_id": string,"valor_centavos": number
+                    "cartao_id": string | null,"categoria_id": string | null,"created_at": string,"data_compra": string,"descricao": string,"encerrado_na_parcela": number | null,"foto_path": string | null,"id": string,"num_parcelas": number,"parcela_inicial": number,"tipo_id": string,"user_id": string,"valor_centavos": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cartao_id"?: string | null,"categoria_id"?: string | null,"created_at"?: string,"data_compra": string,"descricao"?: string,"encerrado_na_parcela"?: number | null,"foto_path"?: string | null,"id"?: string,"num_parcelas"?: number,"tipo_id": string,"user_id"?: string,"valor_centavos": number
+                    "cartao_id"?: string | null,"categoria_id"?: string | null,"created_at"?: string,"data_compra": string,"descricao"?: string,"encerrado_na_parcela"?: number | null,"foto_path"?: string | null,"id"?: string,"num_parcelas"?: number,"parcela_inicial"?: number,"tipo_id": string,"user_id"?: string,"valor_centavos": number
                   }
                   Update: {
-                    "cartao_id"?: string | null,"categoria_id"?: string | null,"created_at"?: string,"data_compra"?: string,"descricao"?: string,"encerrado_na_parcela"?: number | null,"foto_path"?: string | null,"id"?: string,"num_parcelas"?: number,"tipo_id"?: string,"user_id"?: string,"valor_centavos"?: number
+                    "cartao_id"?: string | null,"categoria_id"?: string | null,"created_at"?: string,"data_compra"?: string,"descricao"?: string,"encerrado_na_parcela"?: number | null,"foto_path"?: string | null,"id"?: string,"num_parcelas"?: number,"parcela_inicial"?: number,"tipo_id"?: string,"user_id"?: string,"valor_centavos"?: number
                   }
                   Relationships: [
                     {
@@ -155,7 +155,7 @@ isOneToOne: false
 { Args: { "p_a_partir": number,"p_gasto_id": string,"p_valor_quitacao_centavos": number }; Returns: undefined
                            },
 "salvar_gasto":
-{ Args: { "p_cartao_id": string,"p_categoria_id"?: string,"p_data_compra": string,"p_descricao": string,"p_foto_path": string,"p_id": string,"p_num_parcelas": number,"p_parcelas": Json,"p_tipo_id": string,"p_valor_centavos": number }; Returns: string
+{ Args: { "p_cartao_id": string,"p_categoria_id"?: string,"p_data_compra": string,"p_descricao": string,"p_foto_path": string,"p_id": string,"p_num_parcelas": number,"p_parcela_inicial"?: number,"p_parcelas": Json,"p_tipo_id": string,"p_valor_centavos": number }; Returns: string
                            }
           }
           Enums: {
