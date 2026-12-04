@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addMeses, mesDeData, mesParaData, nomeMes, ultimoDiaDoMes } from '@/lib/mes'
+import { addMeses, dataValida, mesDeData, mesParaData, nomeMes, ultimoDiaDoMes } from '@/lib/mes'
 
 describe('mes', () => {
   test('mesDeData', () => expect(mesDeData('2026-12-04')).toBe('2026-12'))
@@ -15,4 +15,23 @@ describe('mes', () => {
     expect(ultimoDiaDoMes('2026-11')).toBe(30)
   })
   test('nomeMes', () => expect(nomeMes('2026-12')).toBe('dezembro de 2026'))
+})
+
+describe('dataValida', () => {
+  test('aceita datas que existem', () => {
+    expect(dataValida('2026-12-04')).toBe(true)
+    expect(dataValida('2028-02-29')).toBe(true)
+  })
+  test('recusa dia que o mês não tem', () => {
+    expect(dataValida('2026-02-30')).toBe(false)
+    expect(dataValida('2027-02-29')).toBe(false)
+    expect(dataValida('2026-04-31')).toBe(false)
+  })
+  test('recusa mês ou dia fora da faixa e formato errado', () => {
+    expect(dataValida('2026-13-01')).toBe(false)
+    expect(dataValida('2026-00-10')).toBe(false)
+    expect(dataValida('2026-05-00')).toBe(false)
+    expect(dataValida('04/12/2026')).toBe(false)
+    expect(dataValida('')).toBe(false)
+  })
 })
