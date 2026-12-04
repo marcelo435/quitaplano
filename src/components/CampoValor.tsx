@@ -1,17 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { parseValorBRL } from '@/lib/dinheiro'
+import { parseValorBRL, parseValorOuZeroBRL } from '@/lib/dinheiro'
 
 function centavosParaTexto(c: number) {
   return (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-type Props = { name: string; id?: string; rotulo?: string; valorInicialCentavos?: number | null; obrigatorio?: boolean; autoFocus?: boolean }
+type Props = { name: string; id?: string; rotulo?: string; valorInicialCentavos?: number | null; obrigatorio?: boolean; autoFocus?: boolean; aceitaZero?: boolean }
 
-export default function CampoValor({ name, id = name, rotulo = 'Valor', valorInicialCentavos, obrigatorio = true, autoFocus }: Props) {
+export default function CampoValor({ name, id = name, rotulo = 'Valor', valorInicialCentavos, obrigatorio = true, autoFocus, aceitaZero = false }: Props) {
   const [texto, setTexto] = useState(valorInicialCentavos ? centavosParaTexto(valorInicialCentavos) : '')
-  const invalido = texto.trim() !== '' && parseValorBRL(texto) === null
+  const invalido = texto.trim() !== '' && (aceitaZero ? parseValorOuZeroBRL(texto) : parseValorBRL(texto)) === null
   return (
     <div>
       <label htmlFor={id} className="rotulo">{rotulo}</label>

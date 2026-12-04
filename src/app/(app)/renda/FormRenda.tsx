@@ -14,7 +14,7 @@ export default function FormRenda({ mesPadrao, valorAtual }: { mesPadrao: string
         <label htmlFor="mes" className="rotulo">A partir de</label>
         <input id="mes" name="mes" type="month" required defaultValue={mesPadrao} className="campo" />
       </div>
-      <CampoValor name="valor" rotulo="Renda mensal" valorInicialCentavos={valorAtual || null} />
+      <CampoValor name="valor" rotulo="Renda mensal" valorInicialCentavos={valorAtual || null} aceitaZero />
       <p className="text-sm text-stone-500">A renda vale para os meses seguintes até você mudar.</p>
       {estado.erro && <p className="erro">{estado.erro}</p>}
       {estado.ok && <p className="rounded-xl bg-teal-50 px-3 py-2 text-sm text-marca">Renda salva.</p>}

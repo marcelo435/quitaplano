@@ -45,7 +45,7 @@ export default function EncerrarParcelamento({ gastoId, numParcelas }: { gastoId
           ))}
         </select>
       </div>
-      <CampoValor name="valor_quitacao" rotulo="Valor pago para quitar" obrigatorio={false} />
+      <CampoValor name="valor_quitacao" rotulo="Valor pago para quitar" obrigatorio={false} aceitaZero />
       {erro && <p className="erro">{erro}</p>}
       <div className="flex gap-2">
         <button type="button" className="botao-sec flex-1" onClick={() => setAberto(false)}>Cancelar</button>

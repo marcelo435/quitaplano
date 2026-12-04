@@ -26,3 +26,10 @@ export function parseValorBRL(texto: string): number | null {
   const centavos = Number(inteiro) * 100 + Number(decimal.padEnd(2, '0'))
   return Number.isSafeInteger(centavos) && centavos > 0 ? centavos : null
 }
+
+/** Como parseValorBRL, mas aceita zero (e vazio = 0). Para devolução e renda. */
+export function parseValorOuZeroBRL(texto: string): number | null {
+  const s = texto.replace(/R\$/gi, '').replace(/\s/g, '')
+  if (s === '' || /^0+([,.]0{1,2})?$/.test(s)) return 0
+  return parseValorBRL(s)
+}

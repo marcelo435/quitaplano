@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { exigirUsuario } from '@/lib/supabase/server'
 import { removerFoto } from '@/lib/imagem'
-import { parseValorBRL } from '@/lib/dinheiro'
+import { parseValorBRL, parseValorOuZeroBRL } from '@/lib/dinheiro'
 import { gerarParcelas, MAX_PARCELAS, precisaRegerarParcelas, type RegraCartao } from '@/lib/fatura'
 import { mesDeData, mesParaData } from '@/lib/mes'
 import { enviandoFoto, MSG_AGUARDE_FOTO, texto, type EstadoForm } from '@/lib/form'
@@ -102,8 +102,7 @@ export async function excluirGasto(id: string): Promise<EstadoForm> {
 }
 
 export async function encerrarParcelamento(gastoId: string, aPartir: number, valorQuitacao: string): Promise<EstadoForm> {
-  const txt = valorQuitacao.trim()
-  const quitacao = txt === '' || /^0+([,.]0+)?$/.test(txt) ? 0 : parseValorBRL(txt)
+  const quitacao = parseValorOuZeroBRL(valorQuitacao)
   if (quitacao === null) return { erro: 'Valor inválido.' }
   const { supabase } = await exigirUsuario()
   const { error } = await supabase.rpc('encerrar_parcelamento', {
