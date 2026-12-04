@@ -3,16 +3,14 @@ import Cabecalho from '@/components/Cabecalho'
 import SeletorMes from '@/components/SeletorMes'
 import GraficoEvolucao from '@/components/graficos/GraficoEvolucao'
 import GraficoPorCartao from '@/components/graficos/GraficoPorCartao'
+import GraficoDoTipo from '@/components/graficos/GraficoDoTipo'
 import GraficoPorCategoria from '@/components/graficos/GraficoPorCategoria'
 import GraficoPorTipo from '@/components/graficos/GraficoPorTipo'
 import { exigirUsuario } from '@/lib/supabase/server'
 import { carregarParcelas, carregarRendas, mesesEntre, urlsAssinadas } from '@/lib/dados'
 import { formatBRL } from '@/lib/dinheiro'
-import { addMeses, mesAtual, type Mes } from '@/lib/mes'
-import { evolucao, temCategoria } from '@/lib/resumo'
-
-const ABREV = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
-const rotuloCurto = (m: Mes) => `${ABREV[Number(m.slice(5, 7)) - 1]}/${m.slice(2, 4)}`
+import { addMeses, mesAtual, mesCurto, nomeMes } from '@/lib/mes'
+import { evolucao, seriesPorTipo, temCategoria } from '@/lib/resumo'
 
 export default async function PaginaGraficos({ searchParams }: PageProps<'/graficos'>) {
   const sp = await searchParams
@@ -20,14 +18,16 @@ export default async function PaginaGraficos({ searchParams }: PageProps<'/grafi
   const atual = mesAtual()
   const mes = typeof sp.mes === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.mes) ? sp.mes : atual
   const inicio = addMeses(atual, -(periodo - 1))
-  const de = mes < inicio ? mes : inicio
+  // Os gráficos de cada tipo mostram os meses do período que terminam no mês escolhido.
+  const inicioTipos = addMeses(mes, -(periodo - 1))
+  const de = inicioTipos < inicio ? inicioTipos : inicio
   const ate = mes > atual ? mes : atual
 
   const { supabase } = await exigirUsuario()
   const [parcelas, rendas, { data: tipos }, { data: cartoes }] = await Promise.all([
     carregarParcelas(supabase, de, ate),
     carregarRendas(supabase),
-    supabase.from('tipos').select('id, foto_path'),
+    supabase.from('tipos').select('id, nome, foto_path, categorias(id, nome)').order('nome'),
     supabase.from('cartoes').select('id, foto_path'),
   ])
   const urls = await urlsAssinadas(supabase, [...(tipos ?? []), ...(cartoes ?? [])].map((x) => x.foto_path))
@@ -35,7 +35,8 @@ export default async function PaginaGraficos({ searchParams }: PageProps<'/grafi
   const fotosTipo = new Map((tipos ?? []).map((t) => [t.id, foto(t.foto_path)]))
   const fotosCartao = new Map((cartoes ?? []).map((c) => [c.id, foto(c.foto_path)]))
 
-  const pontos = evolucao(parcelas, rendas, mesesEntre(inicio, atual)).map((p) => ({ ...p, rotulo: rotuloCurto(p.mes) }))
+  const pontos = evolucao(parcelas, rendas, mesesEntre(inicio, atual)).map((p) => ({ ...p, rotulo: mesCurto(p.mes) }))
+  const series = seriesPorTipo(parcelas, tipos ?? [], mesesEntre(inicioTipos, mes))
   const extraPeriodo = `&periodo=${periodo}`
 
   return (
@@ -96,6 +97,24 @@ export default async function PaginaGraficos({ searchParams }: PageProps<'/grafi
         <section className="cartao">
           <h2 className="titulo-secao">Gasto por cartão</h2>
           <GraficoPorCartao parcelas={parcelas} mes={mes} fotos={fotosCartao} />
+        </section>
+
+        <section aria-labelledby="titulo-cada-tipo" className="space-y-3 pt-3">
+          <div>
+            <h2 id="titulo-cada-tipo" className="font-display text-xl font-extrabold">Cada tipo</h2>
+            <p className="text-sm text-suave">
+              Um gráfico para cada tipo e cada categoria, nos {periodo} meses até {nomeMes(mes)}. Tipos e categorias novos entram aqui sozinhos.
+            </p>
+          </div>
+          {series.length ? (
+            series.map((serie) => (
+              <GraficoDoTipo key={serie.tipoId} serie={serie} mes={mes} fotoUrl={fotosTipo.get(serie.tipoId)} href={`/tipos/${serie.tipoId}`} />
+            ))
+          ) : (
+            <p className="cartao text-sm text-suave">
+              Crie um tipo em <Link href="/tipos/novo" className="font-semibold text-sec hover:underline">Tipos</Link> para ver os gráficos aqui.
+            </p>
+          )}
         </section>
       </div>
     </>

@@ -79,7 +79,7 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
           <h2 className="titulo-secao mb-0">Gasto por tipo</h2>
           <Link href={`/graficos?mes=${mes}`} className="text-sm font-semibold text-sec hover:underline">Ver gráficos</Link>
         </div>
-        <GraficoPorTipo parcelas={parcelas} mes={mes} fotos={fotosTipo} />
+        <GraficoPorTipo parcelas={parcelas} mes={mes} fotos={fotosTipo} paginaGraficos={`/graficos?mes=${mes}`} />
       </section>
 
       <section aria-labelledby="titulo-gastos">

@@ -51,6 +51,12 @@ export function nomeMes(mes: Mes): string {
   return `${NOMES_MESES[m - 1]} de ${ano}`
 }
 
+/** 'dez/26': para rótulos de gráfico. */
+export function mesCurto(mes: Mes): string {
+  const [ano, m] = partes(mes)
+  return `${NOMES_MESES[m - 1].slice(0, 3)}/${String(ano).slice(2)}`
+}
+
 /** Data de hoje (YYYY-MM-DD) no fuso de São Paulo. */
 export function hojeISO(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
