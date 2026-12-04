@@ -1,14 +1,14 @@
-/** Cor secundária do app: cada pessoa escolhe a sua (fica no perfil de login). */
+/** Cor de destaque do app: cada pessoa escolhe a sua (fica no perfil de login) e ela pinta botões, números e barras. */
 
 export const CORES_SECUNDARIAS = [
+  { nome: 'Gelo', valor: '#c9d4e2' },
   { nome: 'Azul', valor: '#5b9dff' },
   { nome: 'Turquesa', valor: '#2cc5b4' },
   { nome: 'Lima', valor: '#a6e04f' },
   { nome: 'Violeta', valor: '#a98bff' },
   { nome: 'Rosa', valor: '#ff7eb6' },
   { nome: 'Laranja', valor: '#ff9a4d' },
-  { nome: 'Areia', valor: '#d9c39a' },
-  { nome: 'Gelo', valor: '#c9d4e2' },
+  { nome: 'Dourado', valor: '#e8b84a' },
 ] as const
 
 export const COR_PADRAO = CORES_SECUNDARIAS[0].valor

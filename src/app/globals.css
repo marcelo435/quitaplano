@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /*
- * Tema QuitaPlano: grafite, dourado de moeda (marca) e uma cor secundária que cada pessoa escolhe (sec).
- * Contraste (WCAG) sobre "painel": texto 14.5:1, suave 7.3:1, apagado 5.3:1, marca 9:1, folga 8.9:1, alerta 6.8:1.
- * A secundária passa por corLegivel() (src/lib/cor.ts): fica sempre >= 4.5:1 sobre o painel e com texto escuro por cima.
+ * Tema QuitaPlano: grafite e uma cor de destaque que cada pessoa escolhe (--sec, padrão Gelo).
+ * "marca" e "sec" são a mesma cor: tudo que é destaque muda junto quando a pessoa troca a cor.
+ * Contraste (WCAG) sobre "painel": texto 14.5:1, suave 7.3:1, apagado 5.3:1, folga 8.9:1, alerta 6.8:1.
+ * A cor escolhida passa por corLegivel() (src/lib/cor.ts): fica sempre >= 4.5:1 sobre o painel e com texto escuro por cima.
  */
 @theme inline {
   --font-sans: var(--font-archivo);
@@ -16,10 +17,10 @@
   --color-texto: #eef0f3;
   --color-suave: #a6adba;
   --color-apagado: #8b93a1;
-  --color-marca: #e8b84a;
-  --color-marca-clara: #f3cb6b;
-  --color-sobre-marca: #1a1606;
-  --color-sec: var(--sec, #5b9dff);
+  --color-marca: var(--sec, #c9d4e2);
+  --color-marca-clara: color-mix(in srgb, var(--sec, #c9d4e2) 78%, white);
+  --color-sobre-marca: #10131a;
+  --color-sec: var(--sec, #c9d4e2);
   --color-sobre-sec: #10131a;
   --color-folga: #5fd3a0;
   --color-alerta: #ff8273;

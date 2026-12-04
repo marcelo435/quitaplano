@@ -4,7 +4,7 @@ import { exigirUsuario } from '@/lib/supabase/server'
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
   const { user } = await exigirUsuario()
-  // A cor secundária fica no perfil de cada pessoa; corLegivel garante um valor válido e legível.
+  // A cor do app fica no perfil de cada pessoa; corLegivel garante um valor válido e legível.
   const sec = corLegivel(user.user_metadata?.cor_secundaria)
   return (
     <div id="app" className="min-h-dvh md:pl-56" style={{ '--sec': sec } as React.CSSProperties}>

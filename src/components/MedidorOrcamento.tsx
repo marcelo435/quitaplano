@@ -40,8 +40,8 @@ export default function MedidorOrcamento({ mes, rendaCentavos, gastoCentavos, so
           <div className={`anima-barra h-full rounded-full ${estourou ? '' : 'bg-marca'}`} style={{ width: `${pct}%`, ...(estourou ? { background: COR_CRITICO } : {}) }} />
         </div>
         {pctHoje !== null && (
-          <div aria-hidden className="absolute -bottom-1 -top-1 w-0.5 rounded-full bg-sec" style={{ left: `${pctHoje}%` }}>
-            <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[11px] font-bold text-sec">hoje</span>
+          <div aria-hidden className="absolute -bottom-1 -top-1 w-0.5 rounded-full bg-texto" style={{ left: `${pctHoje}%` }}>
+            <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[11px] font-bold text-texto">hoje</span>
           </div>
         )}
       </div>

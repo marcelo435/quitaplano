@@ -9,5 +9,5 @@ export const COR_TEXTO_SUAVE = '#a6adba'
 export const COR_GRADE = '#343a47'
 export const COR_PAINEL = '#1b1f27'
 export const COR_PAINEL_ALTO = '#252a34'
-// Barras de uma série só usam a cor secundária escolhida pela pessoa.
-export const COR_SEC = 'var(--sec, #5b9dff)'
+// Barras de uma série só usam a cor de destaque escolhida pela pessoa.
+export const COR_SEC = 'var(--sec, #c9d4e2)'

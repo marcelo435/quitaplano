@@ -23,3 +23,14 @@ describe('corLegivel', () => {
 test('todas as cores prontas já são legíveis', () => {
   for (const c of CORES_SECUNDARIAS) expect(corLegivel(c.valor)).toBe(c.valor)
 })
+
+test('a cor padrão é o Gelo, primeira da lista', () => {
+  expect(COR_PADRAO).toBe('#c9d4e2')
+  expect(CORES_SECUNDARIAS[0]).toEqual({ nome: 'Gelo', valor: '#c9d4e2' })
+})
+
+test('sem cor salva, vale o Gelo', () => expect(corLegivel(undefined)).toBe('#c9d4e2'))
+
+test('o dourado antigo continua disponível', () => {
+  expect(CORES_SECUNDARIAS.some((c) => c.nome === 'Dourado' && c.valor === '#e8b84a')).toBe(true)
+})

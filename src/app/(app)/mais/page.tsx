@@ -34,8 +34,8 @@ export default async function PaginaMais() {
         </ul>
 
         <section className="cartao" aria-labelledby="titulo-cor">
-          <h2 id="titulo-cor" className="titulo-secao mb-1">Cor secundária</h2>
-          <p className="mb-4 text-sm text-suave">Aparece no menu, nas etiquetas, nos gráficos e nos links. Vale só para você.</p>
+          <h2 id="titulo-cor" className="titulo-secao mb-1">Cor do app</h2>
+          <p className="mb-4 text-sm text-suave">Pinta os botões, o valor do mês, as barras, os gráficos e o menu. Vale só para você.</p>
           <SeletorCor atual={corLegivel(user.user_metadata?.cor_secundaria)} />
         </section>
 

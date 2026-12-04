@@ -5,7 +5,7 @@ import Icone from '@/components/Icone'
 import { CORES_SECUNDARIAS, corLegivel } from '@/lib/cor'
 import { salvarCor } from './actions'
 
-/** Escolha da cor secundária: muda na hora na tela toda e salva no perfil. */
+/** Escolha da cor do app: muda na hora na tela toda e salva no perfil. */
 export default function SeletorCor({ atual }: { atual: string }) {
   const [cor, setCor] = useState(atual)
   const [estado, setEstado] = useState<'parado' | 'salvo' | string>('parado')
@@ -26,7 +26,7 @@ export default function SeletorCor({ atual }: { atual: string }) {
 
   return (
     <div>
-      <div className="grid grid-cols-4 gap-3 sm:grid-cols-8" role="radiogroup" aria-label="Cor secundária">
+      <div className="grid grid-cols-4 gap-3 sm:grid-cols-8" role="radiogroup" aria-label="Cor do app">
         {CORES_SECUNDARIAS.map((c) => {
           const escolhida = c.valor === cor
           return (
