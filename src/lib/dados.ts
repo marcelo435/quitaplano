@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/db'
 import { BUCKET_FOTOS } from './imagem'
 import { addMeses, mesDeData, mesParaData, type Mes } from './mes'
+import { buscarTodas } from './paginacao'
 import type { ParcelaComInfo, Renda } from './resumo'
 
 /** Gera URLs assinadas (1 h) para as fotos privadas. Chave = path. */
@@ -33,14 +34,16 @@ export function mesesEntre(de: Mes, ate: Mes): Mes[] {
 }
 
 export async function carregarFaturasCartao(supabase: Cliente, cartaoId: string, de: Mes, ate: Mes): Promise<Fatura[]> {
-  const { data, error } = await supabase
-    .from('parcelas')
-    .select('gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, cartao_id, data_compra, tipos(nome))')
-    .eq('gastos.cartao_id', cartaoId)
-    .gte('mes_referencia', mesParaData(de))
-    .lte('mes_referencia', mesParaData(ate))
-    .order('mes_referencia')
-  if (error) throw error
+  const data = await buscarTodas((i, f) =>
+    supabase
+      .from('parcelas')
+      .select('id, gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, cartao_id, data_compra, tipos(nome))')
+      .eq('gastos.cartao_id', cartaoId)
+      .gte('mes_referencia', mesParaData(de))
+      .lte('mes_referencia', mesParaData(ate))
+      .order('id')
+      .range(i, f),
+  )
 
   const porMes = new Map<Mes, Fatura>(mesesEntre(de, ate).map((m) => [m, { mes: m, totalCentavos: 0, parcelas: [] }]))
   const ordenadas = [...(data ?? [])].sort((a, b) => b.gastos.data_compra.localeCompare(a.gastos.data_compra))
@@ -82,12 +85,15 @@ export type ParcelaDetalhe = ParcelaComInfo & {
 }
 
 export async function carregarParcelas(supabase: Cliente, de: Mes, ate: Mes): Promise<ParcelaDetalhe[]> {
-  const { data, error } = await supabase
-    .from('parcelas')
-    .select('gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, data_compra, tipo_id, cartao_id, tipos(nome), cartoes(nome))')
-    .gte('mes_referencia', mesParaData(de))
-    .lte('mes_referencia', mesParaData(ate))
-  if (error) throw error
+  const data = await buscarTodas((i, f) =>
+    supabase
+      .from('parcelas')
+      .select('id, gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, data_compra, tipo_id, cartao_id, tipos(nome), cartoes(nome))')
+      .gte('mes_referencia', mesParaData(de))
+      .lte('mes_referencia', mesParaData(ate))
+      .order('id')
+      .range(i, f),
+  )
   return (data ?? [])
     .map((p) => ({
       valorCentavos: p.valor_centavos,
