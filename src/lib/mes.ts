@@ -36,6 +36,16 @@ export function ultimoDiaDoMes(mes: Mes): number {
   return new Date(Date.UTC(ano, m, 0)).getUTCDate()
 }
 
+/** true só para 'YYYY-MM-DD' de um dia que existe (recusa 30/02, que o Date.parse aceitaria). */
+export function dataValida(iso: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!m) return false
+  const mes = Number(m[2])
+  const dia = Number(m[3])
+  if (mes < 1 || mes > 12 || dia < 1) return false
+  return dia <= ultimoDiaDoMes(`${m[1]}-${m[2]}`)
+}
+
 export function nomeMes(mes: Mes): string {
   const [ano, m] = partes(mes)
   return `${NOMES[m - 1]} de ${ano}`

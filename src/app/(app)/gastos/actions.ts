@@ -6,10 +6,8 @@ import { exigirUsuario } from '@/lib/supabase/server'
 import { removerFoto } from '@/lib/imagem'
 import { parseValorBRL, parseValorOuZeroBRL } from '@/lib/dinheiro'
 import { gerarParcelas, MAX_PARCELAS, precisaRegerarParcelas, type RegraCartao } from '@/lib/fatura'
-import { mesDeData, mesParaData } from '@/lib/mes'
+import { dataValida, mesDeData, mesParaData } from '@/lib/mes'
 import { enviandoFoto, MSG_AGUARDE_FOTO, texto, type EstadoForm } from '@/lib/form'
-
-const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/
 
 export async function salvarGasto(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   if (enviandoFoto(fd)) return { erro: MSG_AGUARDE_FOTO }
@@ -36,7 +34,7 @@ export async function salvarGasto(_: EstadoForm, fd: FormData): Promise<EstadoFo
   const numParcelas = encerrado ? atual!.num_parcelas : Number(texto(fd, 'num_parcelas') || '1')
 
   if (valorCentavos === null) return { erro: 'Valor inválido.' }
-  if (!DATA_ISO.test(dataCompra) || Number.isNaN(Date.parse(dataCompra))) return { erro: 'Data inválida.' }
+  if (!dataValida(dataCompra)) return { erro: 'Data inválida.' }
   if (!Number.isInteger(numParcelas) || numParcelas < 1 || numParcelas > MAX_PARCELAS) {
     return { erro: `Parcelas devem ser entre 1 e ${MAX_PARCELAS}.` }
   }
