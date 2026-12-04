@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export const LADO_MAXIMO = 1280
 export const BUCKET_FOTOS = 'fotos'
-export type PastaFoto = 'gastos' | 'tipos' | 'cartoes'
+export type PastaFoto = 'gastos' | 'tipos' | 'cartoes' | 'desejos'
 
 export function dimensoesReduzidas(largura: number, altura: number, max = LADO_MAXIMO) {
   const maior = Math.max(largura, altura)

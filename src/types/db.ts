@@ -19,16 +19,62 @@ export type Database = {
                   Relationships: [
                     
                   ]
-                },"gastos": {
+                },"categorias": {
                   Row: {
-                    "cartao_id": string | null,"created_at": string,"data_compra": string,"descricao": string,"encerrado_na_parcela": number | null,"foto_path": string | null,"id": string,"num_parcelas": number,"tipo_id": string,"user_id": string,"valor_centavos": number
+                    "created_at": string,"id": string,"nome": string,"tipo_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cartao_id"?: string | null,"created_at"?: string,"data_compra": string,"descricao"?: string,"encerrado_na_parcela"?: number | null,"foto_path"?: string | null,"id"?: string,"num_parcelas"?: number,"tipo_id": string,"user_id"?: string,"valor_centavos": number
+                    "created_at"?: string,"id"?: string,"nome": string,"tipo_id": string,"user_id"?: string
                   }
                   Update: {
-                    "cartao_id"?: string | null,"created_at"?: string,"data_compra"?: string,"descricao"?: string,"encerrado_na_parcela"?: number | null,"foto_path"?: string | null,"id"?: string,"num_parcelas"?: number,"tipo_id"?: string,"user_id"?: string,"valor_centavos"?: number
+                    "created_at"?: string,"id"?: string,"nome"?: string,"tipo_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "categorias_tipo_id_user_id_fkey"
+      columns: ["tipo_id","user_id"]
+isOneToOne: false
+      referencedRelation: "tipos"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"desejos": {
+                  Row: {
+                    "categoria_id": string | null,"comprado_em": string | null,"created_at": string,"foto_path": string | null,"guardado_centavos": number,"id": string,"nome": string,"preco_centavos": number,"tipo_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria_id"?: string | null,"comprado_em"?: string | null,"created_at"?: string,"foto_path"?: string | null,"guardado_centavos"?: number,"id"?: string,"nome": string,"preco_centavos": number,"tipo_id"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "categoria_id"?: string | null,"comprado_em"?: string | null,"created_at"?: string,"foto_path"?: string | null,"guardado_centavos"?: number,"id"?: string,"nome"?: string,"preco_centavos"?: number,"tipo_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "desejos_categoria_id_tipo_id_user_id_fkey"
+      columns: ["categoria_id","tipo_id","user_id"]
+isOneToOne: false
+      referencedRelation: "categorias"
+      referencedColumns: ["id","tipo_id","user_id"]
+    },{
+      foreignKeyName: "desejos_tipo_id_user_id_fkey"
+      columns: ["tipo_id","user_id"]
+isOneToOne: false
+      referencedRelation: "tipos"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"gastos": {
+                  Row: {
+                    "cartao_id": string | null,"categoria_id": string | null,"created_at": string,"data_compra": string,"descricao": string,"encerrado_na_parcela": number | null,"foto_path": string | null,"id": string,"num_parcelas": number,"tipo_id": string,"user_id": string,"valor_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cartao_id"?: string | null,"categoria_id"?: string | null,"created_at"?: string,"data_compra": string,"descricao"?: string,"encerrado_na_parcela"?: number | null,"foto_path"?: string | null,"id"?: string,"num_parcelas"?: number,"tipo_id": string,"user_id"?: string,"valor_centavos": number
+                  }
+                  Update: {
+                    "cartao_id"?: string | null,"categoria_id"?: string | null,"created_at"?: string,"data_compra"?: string,"descricao"?: string,"encerrado_na_parcela"?: number | null,"foto_path"?: string | null,"id"?: string,"num_parcelas"?: number,"tipo_id"?: string,"user_id"?: string,"valor_centavos"?: number
                   }
                   Relationships: [
                     {
@@ -37,6 +83,12 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "cartoes"
       referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "gastos_categoria_id_tipo_id_user_id_fkey"
+      columns: ["categoria_id","tipo_id","user_id"]
+isOneToOne: false
+      referencedRelation: "categorias"
+      referencedColumns: ["id","tipo_id","user_id"]
     },{
       foreignKeyName: "gastos_tipo_id_user_id_fkey"
       columns: ["tipo_id","user_id"]
@@ -103,7 +155,7 @@ isOneToOne: false
 { Args: { "p_a_partir": number,"p_gasto_id": string,"p_valor_quitacao_centavos": number }; Returns: undefined
                            },
 "salvar_gasto":
-{ Args: { "p_cartao_id": string,"p_data_compra": string,"p_descricao": string,"p_foto_path": string,"p_id": string,"p_num_parcelas": number,"p_parcelas": Json,"p_tipo_id": string,"p_valor_centavos": number }; Returns: string
+{ Args: { "p_cartao_id": string,"p_categoria_id"?: string,"p_data_compra": string,"p_descricao": string,"p_foto_path": string,"p_id": string,"p_num_parcelas": number,"p_parcelas": Json,"p_tipo_id": string,"p_valor_centavos": number }; Returns: string
                            }
           }
           Enums: {

@@ -16,6 +16,7 @@ export async function salvarGasto(_: EstadoForm, fd: FormData): Promise<EstadoFo
   const id = texto(fd, 'id') || null
   const descricao = texto(fd, 'descricao')
   const tipoId = texto(fd, 'tipo_id')
+  const categoriaId = texto(fd, 'categoria_id') || null
   const fotoPath = texto(fd, 'foto_path') || null
   if (!tipoId) return { erro: 'Escolha um tipo.' }
 
@@ -73,8 +74,10 @@ export async function salvarGasto(_: EstadoForm, fd: FormData): Promise<EstadoFo
     p_cartao_id: cartaoId as string,
     p_num_parcelas: numParcelas,
     p_parcelas: parcelas as unknown as string,
+    p_categoria_id: categoriaId as string,
   })
   if (error) {
+    if (error.code === '23503' && categoriaId) return { erro: 'Essa categoria não é do tipo escolhido.' }
     if (error.message.includes('gasto encerrado')) return { erro: 'Este parcelamento foi encerrado; valor, data, cartão e parcelas não podem mudar.' }
     return { erro: 'Não foi possível salvar o gasto.' }
   }

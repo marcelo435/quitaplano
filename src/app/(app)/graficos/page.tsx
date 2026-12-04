@@ -3,12 +3,13 @@ import Cabecalho from '@/components/Cabecalho'
 import SeletorMes from '@/components/SeletorMes'
 import GraficoEvolucao from '@/components/graficos/GraficoEvolucao'
 import GraficoPorCartao from '@/components/graficos/GraficoPorCartao'
+import GraficoPorCategoria from '@/components/graficos/GraficoPorCategoria'
 import GraficoPorTipo from '@/components/graficos/GraficoPorTipo'
 import { exigirUsuario } from '@/lib/supabase/server'
 import { carregarParcelas, carregarRendas, mesesEntre, urlsAssinadas } from '@/lib/dados'
 import { formatBRL } from '@/lib/dinheiro'
 import { addMeses, mesAtual, type Mes } from '@/lib/mes'
-import { evolucao } from '@/lib/resumo'
+import { evolucao, temCategoria } from '@/lib/resumo'
 
 const ABREV = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const rotuloCurto = (m: Mes) => `${ABREV[Number(m.slice(5, 7)) - 1]}/${m.slice(2, 4)}`
@@ -43,7 +44,7 @@ export default async function PaginaGraficos({ searchParams }: PageProps<'/grafi
       <div className="space-y-5">
         <section className="cartao">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="font-semibold">Gasto x renda</h2>
+            <h2 className="titulo-secao mb-0">Gasto x renda</h2>
             <div className="flex rounded-xl bg-painel-alto p-1 text-sm" role="group" aria-label="Período">
               {[6, 12].map((n) => (
                 <Link
@@ -81,12 +82,19 @@ export default async function PaginaGraficos({ searchParams }: PageProps<'/grafi
         <SeletorMes mes={mes} base="/graficos" extra={extraPeriodo} />
 
         <section className="cartao">
-          <h2 className="mb-3 font-semibold">Gasto por tipo</h2>
+          <h2 className="titulo-secao">Gasto por tipo</h2>
           <GraficoPorTipo parcelas={parcelas} mes={mes} fotos={fotosTipo} />
         </section>
 
+        {temCategoria(parcelas, mes) && (
+          <section className="cartao">
+            <h2 className="titulo-secao">Gasto por categoria</h2>
+            <GraficoPorCategoria parcelas={parcelas} mes={mes} fotos={fotosTipo} />
+          </section>
+        )}
+
         <section className="cartao">
-          <h2 className="mb-3 font-semibold">Gasto por cartão</h2>
+          <h2 className="titulo-secao">Gasto por cartão</h2>
           <GraficoPorCartao parcelas={parcelas} mes={mes} fotos={fotosCartao} />
         </section>
       </div>

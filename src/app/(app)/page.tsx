@@ -78,6 +78,9 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{p.descricao || p.tipoNome}</span>
                     <span className="mt-0.5 flex items-center gap-2 text-xs text-suave">
+                      {p.categoriaNome && (
+                        <span className="shrink-0 rounded-md px-1.5 py-0.5 font-semibold text-texto ring-1 ring-linha">{p.categoriaNome}</span>
+                      )}
                       <span className="truncate">{p.cartaoNome ?? FORA_DO_CARTAO}</span>
                       {rotuloParcela(p) && (
                         <span className="shrink-0 rounded-md bg-painel-alto px-1.5 py-0.5 font-semibold text-texto">{rotuloParcela(p)}</span>

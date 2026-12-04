@@ -15,7 +15,7 @@ export default async function EditarGasto({ params }: PageProps<'/gastos/[id]'>)
   const { supabase } = await exigirUsuario()
   const [{ data: gasto }, { data: parcelas }, opcoes] = await Promise.all([
     supabase.from('gastos')
-      .select('id, descricao, valor_centavos, data_compra, tipo_id, cartao_id, num_parcelas, foto_path, encerrado_na_parcela')
+      .select('id, descricao, valor_centavos, data_compra, tipo_id, categoria_id, cartao_id, num_parcelas, foto_path, encerrado_na_parcela')
       .eq('id', id).maybeSingle(),
     supabase.from('parcelas').select('numero, valor_centavos, mes_referencia').eq('gasto_id', id).order('numero'),
     carregarOpcoesGasto(supabase),

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useFormAcao } from '@/lib/useFormAcao'
 import CampoFoto from '@/components/CampoFoto'
 import CampoValor from '@/components/CampoValor'
+import SeletorCategoria from '@/components/SeletorCategoria'
 import SeletorTipo, { type OpcaoTipo } from '@/components/SeletorTipo'
 import { MAX_PARCELAS } from '@/lib/fatura'
 import { estadoInicial } from '@/lib/form'
@@ -15,6 +16,7 @@ export type GastoForm = {
   valor_centavos: number
   data_compra: string
   tipo_id: string
+  categoria_id: string | null
   cartao_id: string | null
   num_parcelas: number
   foto_path: string | null
@@ -28,10 +30,13 @@ type Props = {
   gasto?: GastoForm
   fotoUrl?: string | null
   cartaoInicial?: string | null
+  /** Valores sugeridos para um gasto novo (ex.: item da lista Quero que foi comprado). */
+  sugestao?: { descricao: string; valorCentavos: number; tipoId: string | null; categoriaId: string | null }
 }
 
-export default function FormGasto({ tipos, cartoes, hoje, gasto, fotoUrl, cartaoInicial }: Props) {
+export default function FormGasto({ tipos, cartoes, hoje, gasto, fotoUrl, cartaoInicial, sugestao }: Props) {
   const [fotoEnviando, setFotoEnviando] = useState(false)
+  const [tipoId, setTipoId] = useState(gasto?.tipo_id ?? sugestao?.tipoId ?? '')
   const [estado, acao, enviando] = useFormAcao(salvarGasto, estadoInicial)
   const travado = gasto?.encerrado_na_parcela != null
   return (
@@ -43,10 +48,11 @@ export default function FormGasto({ tipos, cartoes, hoje, gasto, fotoUrl, cartao
         </p>
       )}
       <fieldset disabled={travado} className="space-y-5 disabled:opacity-60">
-        <CampoValor name="valor" valorInicialCentavos={gasto?.valor_centavos} autoFocus={!gasto} />
+        <CampoValor name="valor" valorInicialCentavos={gasto?.valor_centavos ?? sugestao?.valorCentavos} autoFocus={!gasto} />
       </fieldset>
 
-      <SeletorTipo name="tipo_id" tipos={tipos} valorInicial={gasto?.tipo_id} />
+      <SeletorTipo name="tipo_id" tipos={tipos} valorInicial={gasto?.tipo_id ?? sugestao?.tipoId} onChange={setTipoId} />
+      <SeletorCategoria name="categoria_id" tipo={tipos.find((t) => t.id === tipoId)} valorInicial={gasto?.categoria_id ?? sugestao?.categoriaId} />
 
       <fieldset disabled={travado} className="space-y-5 disabled:opacity-60">
         <div className="grid grid-cols-2 gap-3">
@@ -74,7 +80,7 @@ export default function FormGasto({ tipos, cartoes, hoje, gasto, fotoUrl, cartao
 
       <div>
         <label htmlFor="descricao" className="rotulo">Descrição</label>
-        <input id="descricao" name="descricao" defaultValue={gasto?.descricao} placeholder="Ex.: compras da semana" className="campo" maxLength={120} />
+        <input id="descricao" name="descricao" defaultValue={gasto?.descricao ?? sugestao?.descricao} placeholder="Ex.: compras da semana" className="campo" maxLength={120} />
       </div>
       <CampoFoto name="foto_path" pasta="gastos" onEnviandoChange={setFotoEnviando} pathInicial={gasto?.foto_path} urlInicial={fotoUrl} />
       {estado.erro && <p className="erro">{estado.erro}</p>}

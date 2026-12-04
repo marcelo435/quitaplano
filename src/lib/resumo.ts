@@ -7,6 +7,8 @@ export type ParcelaComInfo = {
   tipoNome: string
   cartaoId: string | null
   cartaoNome: string | null
+  categoriaId: string | null
+  categoriaNome: string | null
 }
 export type Renda = { mes: Mes; valorCentavos: number }
 
@@ -48,6 +50,19 @@ export function totaisPorTipo(parcelas: ParcelaComInfo[], mes: Mes) {
 export function totaisPorCartao(parcelas: ParcelaComInfo[], mes: Mes) {
   return agrupar(doMes(parcelas, mes), (p) => p.cartaoId, (p) => p.cartaoNome ?? FORA_DO_CARTAO)
     .map((g) => ({ cartaoId: g.chave, nome: g.nome, totalCentavos: g.totalCentavos }))
+}
+
+/** Totais do mês por tipo + categoria ("Casa / Móveis"); gastos sem categoria ficam só com o nome do tipo. */
+export function totaisPorCategoria(parcelas: ParcelaComInfo[], mes: Mes) {
+  return agrupar(
+    doMes(parcelas, mes),
+    (p) => `${p.tipoId}/${p.categoriaId ?? ''}`,
+    (p) => (p.categoriaNome ? `${p.tipoNome} / ${p.categoriaNome}` : p.tipoNome),
+  ).map((g) => ({ chave: g.chave, nome: g.nome, tipoId: g.chave.slice(0, g.chave.indexOf('/')), totalCentavos: g.totalCentavos }))
+}
+
+export function temCategoria(parcelas: ParcelaComInfo[], mes: Mes) {
+  return doMes(parcelas, mes).some((p) => p.categoriaId)
 }
 
 export function evolucao(parcelas: ParcelaComInfo[], rendas: Renda[], meses: Mes[]) {

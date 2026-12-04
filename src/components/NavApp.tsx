@@ -21,6 +21,12 @@ const ICONES: Record<string, React.ReactNode> = {
       <circle cx="8.5" cy="8.5" r="1.5" />
     </g>
   ),
+  quero: (
+    <g {...P}>
+      <rect x="3.5" y="9" width="17" height="11" rx="1.5" />
+      <path d="M2.5 9h19v-.5a1.5 1.5 0 0 0-1.5-1.5H4a1.5 1.5 0 0 0-1.5 1.5zM12 7v13M12 7c-1.5-3.5-5.5-3.5-5.5-1S10 7 12 7zM12 7c1.5-3.5 5.5-3.5 5.5-1S14 7 12 7z" />
+    </g>
+  ),
   renda: (
     <g {...P}>
       <circle cx="12" cy="12" r="8.5" />
@@ -32,6 +38,7 @@ const ICONES: Record<string, React.ReactNode> = {
 const ITENS = [
   { href: '/', rotulo: 'Início', icone: 'inicio' },
   { href: '/cartoes', rotulo: 'Cartões', icone: 'cartoes' },
+  { href: '/desejos', rotulo: 'Quero', icone: 'quero' },
   { href: '/graficos', rotulo: 'Gráficos', icone: 'graficos' },
   { href: '/tipos', rotulo: 'Tipos', icone: 'tipos' },
   { href: '/renda', rotulo: 'Renda', icone: 'renda' },
@@ -59,7 +66,7 @@ export default function NavApp() {
               <Link
                 href={i.href}
                 aria-current={atual ? 'page' : undefined}
-                className={`relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold md:flex-row md:gap-3 md:rounded-xl md:px-3 md:py-2.5 md:text-sm ${
+                className={`relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[10.5px] font-semibold md:flex-row md:gap-3 md:rounded-xl md:px-3 md:py-2.5 md:text-sm ${
                   atual ? 'text-marca md:bg-marca/10' : 'text-suave hover:text-texto md:hover:bg-painel-alto'
                 }`}
               >
