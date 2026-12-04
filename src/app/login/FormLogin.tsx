@@ -1,14 +1,14 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useFormAcao } from '@/lib/useFormAcao'
 import { entrar, type EstadoLogin } from './actions'
 
 const inicial: EstadoLogin = { erro: null }
 
 export default function FormLogin() {
-  const [estado, acao, enviando] = useActionState(entrar, inicial)
+  const [estado, acao, enviando] = useFormAcao(entrar, inicial)
   return (
-    <form action={acao} className="space-y-4">
+    <form onSubmit={acao} className="space-y-4">
       <div>
         <label htmlFor="email" className="rotulo">E-mail</label>
         <input id="email" name="email" type="email" autoComplete="email" required className="campo" />

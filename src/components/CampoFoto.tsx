@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { enviarFoto, type PastaFoto } from '@/lib/imagem'
 
@@ -11,14 +11,17 @@ type Props = {
   urlInicial?: string | null
   rotulo?: string
   redonda?: boolean
+  onEnviandoChange?: (enviando: boolean) => void
 }
 
-export default function CampoFoto({ name, pasta, pathInicial = null, urlInicial = null, rotulo = 'Foto', redonda }: Props) {
+export default function CampoFoto({ name, pasta, pathInicial = null, urlInicial = null, rotulo = 'Foto', redonda, onEnviandoChange }: Props) {
   const [path, setPath] = useState<string | null>(pathInicial)
   const [preview, setPreview] = useState<string | null>(urlInicial)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
+
+  useEffect(() => { onEnviandoChange?.(enviando) }, [enviando, onEnviandoChange])
 
   async function aoEscolher(e: React.ChangeEvent<HTMLInputElement>) {
     const arquivo = e.target.files?.[0]

@@ -1,15 +1,15 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useFormAcao } from '@/lib/useFormAcao'
 import CampoValor from '@/components/CampoValor'
 import { salvarRenda, type EstadoRenda } from './actions'
 
 const inicial: EstadoRenda = { erro: null }
 
 export default function FormRenda({ mesPadrao, valorAtual }: { mesPadrao: string; valorAtual: number }) {
-  const [estado, acao, enviando] = useActionState(salvarRenda, inicial)
+  const [estado, acao, enviando] = useFormAcao(salvarRenda, inicial)
   return (
-    <form action={acao} className="cartao space-y-4">
+    <form onSubmit={acao} className="cartao space-y-4">
       <div>
         <label htmlFor="mes" className="rotulo">A partir de</label>
         <input id="mes" name="mes" type="month" required defaultValue={mesPadrao} className="campo" />
