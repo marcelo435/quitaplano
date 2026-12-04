@@ -11,9 +11,22 @@ export function dimensoesReduzidas(largura: number, altura: number, max = LADO_M
   return { largura: Math.max(1, Math.round(largura * escala)), altura: Math.max(1, Math.round(altura * escala)) }
 }
 
+function ehHeic(arquivo: File): boolean {
+  return /hei[cf]/i.test(arquivo.type) || /\.hei[cf]$/i.test(arquivo.name)
+}
+
 /** Reduz a foto no navegador (maior lado ≤ 1280 px) e converte para JPEG. */
 export async function comprimirImagem(arquivo: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(arquivo, { imageOrientation: 'from-image' })
+  let bitmap: ImageBitmap
+  try {
+    bitmap = await createImageBitmap(arquivo, { imageOrientation: 'from-image' })
+  } catch {
+    throw new Error(
+      ehHeic(arquivo)
+        ? 'Fotos HEIC (do iPhone) não podem ser abertas neste navegador. Escolha uma foto JPG ou PNG.'
+        : 'Não foi possível abrir esta foto. Escolha uma foto JPG ou PNG.',
+    )
+  }
   const { largura, altura } = dimensoesReduzidas(bitmap.width, bitmap.height)
   const canvas = document.createElement('canvas')
   canvas.width = largura
