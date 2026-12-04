@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export const LADO_MAXIMO = 1280
 export const BUCKET_FOTOS = 'fotos'
-export type PastaFoto = 'gastos' | 'tipos' | 'cartoes'
+export type PastaFoto = 'gastos' | 'tipos' | 'cartoes' | 'desejos'
 
 export function dimensoesReduzidas(largura: number, altura: number, max = LADO_MAXIMO) {
   const maior = Math.max(largura, altura)
@@ -53,4 +53,12 @@ export async function enviarFoto(supabase: SupabaseClient, arquivo: File, pasta:
 
 export async function removerFoto(supabase: SupabaseClient, path: string | null | undefined): Promise<void> {
   if (path) await supabase.storage.from(BUCKET_FOTOS).remove([path])
+}
+
+/**
+ * Foto que pode ser apagada do Storage quando o campo troca ou remove `atual` antes de salvar:
+ * só uma enviada nesta edição. A foto já gravada no registro (`inicial`) é apagada pelo servidor ao salvar.
+ */
+export function fotoParaDescartar(atual: string | null, inicial: string | null): string | null {
+  return atual && atual !== inicial ? atual : null
 }

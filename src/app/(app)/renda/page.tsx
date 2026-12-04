@@ -23,7 +23,7 @@ export default async function PaginaRenda() {
         {rendas.length > 0 && (
           <section className="cartao">
             <h2 className="mb-2 font-semibold">Histórico</h2>
-            <ul className="divide-y divide-stone-100 text-sm">
+            <ul className="divide-y divide-linha text-sm">
               {rendas.map((r) => (
                 <li key={r.mes} className="flex items-center justify-between gap-3 py-2">
                   <span>A partir de {nomeMes(r.mes)}</span>
@@ -40,7 +40,7 @@ export default async function PaginaRenda() {
         )}
 
         <section className="cartao flex items-center justify-between gap-3 text-sm">
-          <span className="min-w-0 truncate text-stone-600">{user.email}</span>
+          <span className="min-w-0 truncate text-suave">{user.email}</span>
           <form action={sair}><button className="botao-sec">Sair</button></form>
         </section>
       </div>

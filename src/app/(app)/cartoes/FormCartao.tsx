@@ -33,7 +33,7 @@ export default function FormCartao({ cartao, fotoUrl }: { cartao?: Cartao; fotoU
           <input id="dia_vencimento" name="dia_vencimento" type="number" inputMode="numeric" min={1} max={31} required defaultValue={cartao?.dia_vencimento} className="campo" />
         </div>
       </div>
-      {cartao && <p className="text-sm text-stone-500">Mudanças nos dias valem só para compras novas.</p>}
+      {cartao && <p className="text-sm text-suave">Mudanças nos dias valem só para compras novas.</p>}
       {estado.erro && <p className="erro">{estado.erro}</p>}
       <button className="botao w-full" disabled={enviando || fotoEnviando}>{fotoEnviando ? 'Aguarde a foto…' : enviando ? 'Salvando…' : 'Salvar'}</button>
     </form>

@@ -8,7 +8,7 @@ export default function GraficoPorCartao({ parcelas, mes, fotos }: { parcelas: P
     nome: c.nome,
     totalCentavos: c.totalCentavos,
     fotoUrl: c.cartaoId ? fotos.get(c.cartaoId) ?? null : null,
-    vazio: c.cartaoId ? '💳' : '💵',
+    icone: c.cartaoId ? ('cartao' as const) : ('dinheiro' as const),
     href: c.cartaoId ? `/cartoes/${c.cartaoId}` : undefined,
   }))
   return <BarrasRanking itens={itens} rotulo="Gasto por cartão" />

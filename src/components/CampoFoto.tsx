@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { enviarFoto, type PastaFoto } from '@/lib/imagem'
+import Icone from './Icone'
+import { enviarFoto, fotoParaDescartar, removerFoto, type PastaFoto } from '@/lib/imagem'
 
 type Props = {
   name: string
@@ -26,19 +27,28 @@ export default function CampoFoto({ name, pasta, pathInicial = null, urlInicial 
   async function aoEscolher(e: React.ChangeEvent<HTMLInputElement>) {
     const arquivo = e.target.files?.[0]
     if (!arquivo) return
+    const pathAnterior = path
+    const previewAnterior = preview
     setErro(null)
     setEnviando(true)
     setPreview(URL.createObjectURL(arquivo))
     try {
-      setPath(await enviarFoto(createClient(), arquivo, pasta))
+      const supabase = createClient()
+      setPath(await enviarFoto(supabase, arquivo, pasta))
+      void descartar(pathAnterior)
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível enviar a foto.')
-      setPath(pathInicial)
-      setPreview(urlInicial)
+      setPreview(previewAnterior)
     } finally {
       setEnviando(false)
       if (input.current) input.current.value = ''
     }
+  }
+
+  /** Apaga do Storage a foto enviada nesta edição que deixou de ser usada. */
+  async function descartar(anterior: string | null) {
+    const path = fotoParaDescartar(anterior, pathInicial)
+    if (path) await removerFoto(createClient(), path).catch(() => {})
   }
 
   const forma = redonda ? 'rounded-full' : 'rounded-xl'
@@ -51,26 +61,26 @@ export default function CampoFoto({ name, pasta, pathInicial = null, urlInicial 
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border border-dashed border-stone-300 bg-stone-50 text-2xl text-stone-400 ${forma}`}
+          className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border border-dashed border-linha bg-painel-alto text-apagado transition active:scale-95 ${forma}`}
           aria-label="Escolher foto"
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="" className="h-full w-full object-cover" />
           ) : (
-            '📷'
+            <Icone nome="foto" className="h-7 w-7" />
           )}
         </button>
         <div className="flex flex-col items-start gap-1 text-sm">
-          <button type="button" className="font-medium text-marca" onClick={() => input.current?.click()} disabled={enviando}>
+          <button type="button" className="font-semibold text-sec" onClick={() => input.current?.click()} disabled={enviando}>
             {preview ? 'Trocar foto' : 'Adicionar foto'}
           </button>
           {preview && !enviando && (
-            <button type="button" className="text-stone-500" onClick={() => { setPath(null); setPreview(null) }}>
+            <button type="button" className="text-suave" onClick={() => { void descartar(path); setPath(null); setPreview(null) }}>
               Remover foto
             </button>
           )}
-          {enviando && <span className="text-stone-500">Enviando foto…</span>}
+          {enviando && <span className="text-suave">Enviando foto…</span>}
         </div>
       </div>
       {erro && <p className="erro mt-2">{erro}</p>}

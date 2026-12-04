@@ -1,7 +1,7 @@
 /** Mês no formato 'YYYY-MM'. */
 export type Mes = string
 
-const NOMES = [
+export const NOMES_MESES = [
   'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
   'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
 ]
@@ -48,7 +48,18 @@ export function dataValida(iso: string): boolean {
 
 export function nomeMes(mes: Mes): string {
   const [ano, m] = partes(mes)
-  return `${NOMES[m - 1]} de ${ano}`
+  return `${NOMES_MESES[m - 1]} de ${ano}`
+}
+
+/** '2026-12-04' → '4 de dezembro de 2026'. */
+export function dataPorExtenso(iso: string): string {
+  return `${Number(iso.slice(8, 10))} de ${nomeMes(mesDeData(iso))}`
+}
+
+/** 'dez/26': para rótulos de gráfico. */
+export function mesCurto(mes: Mes): string {
+  const [ano, m] = partes(mes)
+  return `${NOMES_MESES[m - 1].slice(0, 3)}/${String(ano).slice(2)}`
 }
 
 /** Data de hoje (YYYY-MM-DD) no fuso de São Paulo. */
@@ -58,4 +69,12 @@ export function hojeISO(): string {
 
 export function mesAtual(): Mes {
   return mesDeData(hojeISO())
+}
+
+/** Anos para o seletor de mês: de 5 antes a 2 depois do mês atual, mais o ano escolhido se estiver fora. */
+export function opcoesAno(escolhido: Mes, atual: Mes): number[] {
+  const [anoAtual] = partes(atual)
+  const anos = new Set<number>([partes(escolhido)[0]])
+  for (let a = anoAtual - 5; a <= anoAtual + 2; a++) anos.add(a)
+  return [...anos].sort((a, b) => a - b)
 }

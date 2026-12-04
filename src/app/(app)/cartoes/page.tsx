@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Cabecalho from '@/components/Cabecalho'
-import Foto from '@/components/Foto'
+import Icone from '@/components/Icone'
+import CartaoVisual from '@/components/CartaoVisual'
 import { exigirUsuario } from '@/lib/supabase/server'
 import { urlsAssinadas } from '@/lib/dados'
 
@@ -11,24 +12,24 @@ export default async function PaginaCartoes() {
 
   return (
     <>
-      <Cabecalho titulo="Cartões" acao={<Link href="/cartoes/novo" className="botao">+ Novo</Link>} />
+      <Cabecalho titulo="Cartões" acao={<Link href="/cartoes/novo" className="botao"><Icone nome="mais" /> Novo</Link>} />
       {!cartoes?.length ? (
-        <div className="cartao text-center text-stone-600">
+        <div className="cartao text-center text-suave">
           <p>Nenhum cartão ainda.</p>
           <p className="text-sm">Crie uma aba para cada cartão, com a data de fechamento da fatura.</p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {cartoes.map((c) => (
             <li key={c.id}>
-              <Link href={`/cartoes/${c.id}`} className="cartao flex items-center gap-3 hover:ring-marca">
-                <Foto url={c.foto_path ? urls.get(c.foto_path) : null} tamanho={52} vazio="💳" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{c.nome}</p>
-                  {c.descricao && <p className="truncate text-sm text-stone-600">{c.descricao}</p>}
-                  <p className="text-xs text-stone-500">Fecha dia {c.dia_fechamento} · vence dia {c.dia_vencimento}</p>
-                </div>
-                <span className="text-stone-400" aria-hidden>›</span>
+              <Link href={`/cartoes/${c.id}`} className="block rounded-2xl transition-transform hover:-translate-y-0.5 active:scale-[0.98]" aria-label={`Abrir ${c.nome}`}>
+                <CartaoVisual
+                  nome={c.nome}
+                  descricao={c.descricao}
+                  fotoUrl={c.foto_path ? urls.get(c.foto_path) : null}
+                  diaFechamento={c.dia_fechamento}
+                  diaVencimento={c.dia_vencimento}
+                />
               </Link>
             </li>
           ))}

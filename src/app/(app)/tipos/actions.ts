@@ -37,3 +37,22 @@ export async function excluirTipo(id: string): Promise<EstadoForm> {
   revalidatePath('/', 'layout')
   redirect('/tipos')
 }
+
+export async function criarCategoria(tipoId: string, _: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const nome = texto(fd, 'nome')
+  if (!nome) return { erro: 'Informe o nome da categoria.' }
+  const { supabase } = await exigirUsuario()
+  const { error } = await supabase.from('categorias').insert({ tipo_id: tipoId, nome })
+  if (error?.code === '23505') return { erro: 'Já existe uma categoria com esse nome neste tipo.' }
+  if (error) return { erro: 'Não foi possível criar a categoria.' }
+  revalidatePath('/', 'layout')
+  return { erro: null }
+}
+
+export async function excluirCategoria(id: string): Promise<EstadoForm> {
+  const { supabase } = await exigirUsuario()
+  const { error } = await supabase.from('categorias').delete().eq('id', id)
+  if (error) return { erro: 'Não foi possível excluir a categoria.' }
+  revalidatePath('/', 'layout')
+  return { erro: null }
+}

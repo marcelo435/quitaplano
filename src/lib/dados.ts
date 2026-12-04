@@ -68,12 +68,12 @@ export async function carregarFaturasCartao(supabase: Cliente, cartaoId: string,
 /** Tipos (com URL da foto) e cartões para o formulário de gasto. */
 export async function carregarOpcoesGasto(supabase: Cliente) {
   const [{ data: tipos }, { data: cartoes }] = await Promise.all([
-    supabase.from('tipos').select('id, nome, foto_path').order('nome'),
-    supabase.from('cartoes').select('id, nome').order('nome'),
+    supabase.from('tipos').select('id, nome, foto_path, categorias(id, nome)').order('nome').order('nome', { referencedTable: 'categorias' }),
+    supabase.from('cartoes').select('id, nome, dia_fechamento, dia_vencimento').order('nome'),
   ])
   const urls = await urlsAssinadas(supabase, (tipos ?? []).map((t) => t.foto_path))
   return {
-    tipos: (tipos ?? []).map((t) => ({ id: t.id, nome: t.nome, fotoUrl: t.foto_path ? urls.get(t.foto_path) ?? null : null })),
+    tipos: (tipos ?? []).map((t) => ({ id: t.id, nome: t.nome, fotoUrl: t.foto_path ? urls.get(t.foto_path) ?? null : null, categorias: t.categorias })),
     cartoes: cartoes ?? [],
   }
 }
@@ -91,7 +91,7 @@ export async function carregarParcelas(supabase: Cliente, de: Mes, ate: Mes): Pr
   const data = await buscarTodas((i, f) =>
     supabase
       .from('parcelas')
-      .select('id, gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, encerrado_na_parcela, data_compra, tipo_id, cartao_id, tipos(nome), cartoes(nome))')
+      .select('id, gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, encerrado_na_parcela, data_compra, tipo_id, cartao_id, categoria_id, tipos(nome), cartoes(nome), categorias(nome))')
       .gte('mes_referencia', mesParaData(de))
       .lte('mes_referencia', mesParaData(ate))
       .order('id')
@@ -105,6 +105,8 @@ export async function carregarParcelas(supabase: Cliente, de: Mes, ate: Mes): Pr
       tipoNome: p.gastos.tipos?.nome ?? '',
       cartaoId: p.gastos.cartao_id,
       cartaoNome: p.gastos.cartoes?.nome ?? null,
+      categoriaId: p.gastos.categoria_id,
+      categoriaNome: p.gastos.categorias?.nome ?? null,
       gastoId: p.gasto_id,
       descricao: p.gastos.descricao,
       numero: p.numero,

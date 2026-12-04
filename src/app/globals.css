@@ -1,37 +1,133 @@
 @import "tailwindcss";
 
+/*
+ * Tema QuitaPlano: grafite e uma cor de destaque que cada pessoa escolhe (--sec, padrão Gelo).
+ * "marca" e "sec" são a mesma cor: tudo que é destaque muda junto quando a pessoa troca a cor.
+ * Contraste (WCAG) sobre "painel": texto 14.5:1, suave 7.3:1, apagado 5.3:1, folga 8.9:1, alerta 6.8:1.
+ * A cor escolhida passa por corLegivel() (src/lib/cor.ts): fica sempre >= 4.5:1 sobre o painel e com texto escuro por cima.
+ */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-marca: #0f766e;
-  --color-marca-escura: #115e59;
-  --color-fundo: #f6f5f2;
+  --font-sans: var(--font-archivo);
+  --font-display: var(--font-archivo);
+
+  --color-fundo: #13161c;
+  --color-painel: #1b1f27;
+  --color-painel-alto: #252a34;
+  --color-linha: #343a47;
+  --color-texto: #eef0f3;
+  --color-suave: #a6adba;
+  --color-apagado: #8b93a1;
+  --color-marca: var(--sec, #c9d4e2);
+  --color-marca-clara: color-mix(in srgb, var(--sec, #c9d4e2) 78%, white);
+  --color-sobre-marca: #10131a;
+  --color-sec: var(--sec, #c9d4e2);
+  --color-sobre-sec: #10131a;
+  --color-folga: #5fd3a0;
+  --color-alerta: #ff8273;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  @apply bg-fundo text-stone-900 font-sans;
+  @apply bg-fundo text-texto font-sans;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Títulos e valores grandes: a mesma Archivo, larga e pesada. */
+.font-display {
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sec);
+  outline-offset: 2px;
 }
 
 @layer components {
   .cartao {
-    @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200;
+    @apply rounded-2xl bg-painel p-4;
+  }
+  .titulo-secao {
+    @apply mb-3 text-[0.95rem] font-bold text-texto;
   }
   .rotulo {
-    @apply mb-1 block text-sm font-medium text-stone-700;
+    @apply mb-1.5 block text-sm font-medium text-suave;
   }
   .campo {
-    @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-marca focus:ring-2 focus:ring-marca/20;
+    @apply w-full rounded-xl border border-linha bg-fundo px-3 py-2.5 text-base text-texto outline-none transition-colors placeholder:text-apagado focus:border-sec focus:ring-2 focus:ring-sec/25;
   }
   .botao {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-marca px-4 py-2.5 font-medium text-white hover:bg-marca-escura disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-marca px-4 py-2.5 font-bold text-sobre-marca transition hover:bg-marca-clara active:scale-[0.97] disabled:opacity-50;
   }
   .botao-sec {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 font-medium text-stone-800 hover:bg-stone-50 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-linha bg-painel px-4 py-2.5 font-semibold text-texto transition hover:bg-painel-alto active:scale-[0.97] disabled:opacity-50;
   }
   .botao-perigo {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-alerta/40 bg-transparent px-4 py-2.5 font-semibold text-alerta transition hover:bg-alerta/10 active:scale-[0.97] disabled:opacity-50;
   }
   .erro {
-    @apply rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700;
+    @apply rounded-xl bg-alerta/10 px-3 py-2 text-sm text-alerta ring-1 ring-alerta/30;
   }
+  .aviso {
+    @apply rounded-xl bg-marca/10 px-3 py-2 text-sm text-marca-clara ring-1 ring-marca/30;
+  }
+  /* Linha de lista que responde ao toque. */
+  .linha-toque {
+    @apply -mx-2 rounded-xl px-2 transition-colors hover:bg-painel-alto/70 active:bg-painel-alto;
+  }
+  .etiqueta {
+    @apply shrink-0 rounded-md bg-sec/15 px-1.5 py-0.5 text-xs font-semibold text-sec;
+  }
+}
+
+/* --- Movimento ---------------------------------------------------------- */
+
+@keyframes qp-entrar {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes qp-surgir {
+  from { opacity: 0; }
+}
+@keyframes qp-crescer-x {
+  from { transform: scaleX(0); }
+}
+@keyframes qp-crescer-y {
+  from { transform: scaleY(0); }
+}
+@keyframes qp-pulo {
+  0% { transform: scale(0.9); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Troca de página: entra suave, sem atrasar o uso. */
+.anima-pagina {
+  animation: qp-surgir 0.22s ease-out both;
+}
+/* Itens de lista entram em sequência (defina --i com a posição). */
+.anima-item {
+  animation: qp-entrar 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(min(var(--i, 0), 14) * 40ms);
+}
+/* Barras crescem a partir da esquerda (ou de baixo, nas faixas). */
+.anima-barra {
+  transform-origin: left center;
+  animation: qp-crescer-x 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(0.1s + min(var(--i, 0), 14) * 50ms);
+}
+.anima-faixa {
+  transform-origin: bottom center;
+  animation: qp-crescer-y 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(min(var(--i, 0), 48) * 25ms);
+}
+.anima-pulo {
+  animation: qp-pulo 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

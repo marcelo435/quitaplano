@@ -4,7 +4,10 @@ import { useState, useTransition } from 'react'
 import CampoValor from '@/components/CampoValor'
 import { encerrarParcelamento } from './actions'
 
-export default function EncerrarParcelamento({ gastoId, numParcelas }: { gastoId: string; numParcelas: number }) {
+type Props = { gastoId: string; numParcelas: number; /** Parcela sugerida para começar o encerramento. */ inicial?: number; rotulo?: string }
+
+/** Encerra um parcelamento numa parcela escolhida, com ou sem valor de quitação. */
+export default function EncerrarParcelamento({ gastoId, numParcelas, inicial = 2, rotulo = 'Encerrar parcelamento (devolução ou quitação)' }: Props) {
   const [aberto, setAberto] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const [pendente, iniciar] = useTransition()
@@ -12,7 +15,7 @@ export default function EncerrarParcelamento({ gastoId, numParcelas }: { gastoId
   if (!aberto) {
     return (
       <button type="button" className="botao-sec w-full" onClick={() => setAberto(true)}>
-        Encerrar parcelamento (devolução ou quitação)
+        {rotulo}
       </button>
     )
   }
@@ -34,12 +37,12 @@ export default function EncerrarParcelamento({ gastoId, numParcelas }: { gastoId
       }}
     >
       <h2 className="font-semibold">Encerrar parcelamento</h2>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-suave">
         As parcelas anteriores continuam nos meses delas. Se você quitou o restante, informe quanto pagou: esse valor entra no mês da parcela escolhida. Em caso de devolução, deixe 0.
       </p>
       <div>
         <label htmlFor="a_partir" className="rotulo">A partir da parcela</label>
-        <select id="a_partir" name="a_partir" className="campo" defaultValue={2}>
+        <select id="a_partir" name="a_partir" className="campo" defaultValue={Math.min(Math.max(2, inicial), numParcelas)}>
           {Array.from({ length: numParcelas - 1 }, (_, i) => i + 2).map((n) => (
             <option key={n} value={n}>{n}ª parcela</option>
           ))}

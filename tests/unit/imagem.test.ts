@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { comprimirImagem, dimensoesReduzidas } from '@/lib/imagem'
+import { comprimirImagem, dimensoesReduzidas, fotoParaDescartar } from '@/lib/imagem'
 
 test('dimensoesReduzidas limita o maior lado a 1280', () => {
   expect(dimensoesReduzidas(4000, 3000)).toEqual({ largura: 1280, altura: 960 })
@@ -31,5 +31,18 @@ describe('comprimirImagem quando o navegador não consegue ler a foto', () => {
     falhaAoLer()
     const outro = new File([new Uint8Array([1])], 'foto.webp', { type: 'image/webp' })
     await expect(comprimirImagem(outro)).rejects.toThrow('Não foi possível abrir esta foto. Escolha uma foto JPG ou PNG.')
+  })
+})
+
+describe('fotoParaDescartar', () => {
+  test('foto enviada nesta edição e depois trocada ou removida é descartada', () => {
+    expect(fotoParaDescartar('u/gastos/nova.jpg', 'u/gastos/salva.jpg')).toBe('u/gastos/nova.jpg')
+    expect(fotoParaDescartar('u/gastos/nova.jpg', null)).toBe('u/gastos/nova.jpg')
+  })
+  test('foto já salva no registro fica (o servidor apaga ao salvar)', () => {
+    expect(fotoParaDescartar('u/gastos/salva.jpg', 'u/gastos/salva.jpg')).toBeNull()
+  })
+  test('sem foto, nada a descartar', () => {
+    expect(fotoParaDescartar(null, 'u/gastos/salva.jpg')).toBeNull()
   })
 })
