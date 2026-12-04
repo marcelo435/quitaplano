@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import Icone from './Icone'
 import { enviarFoto, fotoParaDescartar, removerFoto, type PastaFoto } from '@/lib/imagem'
 
 type Props = {
@@ -60,18 +61,18 @@ export default function CampoFoto({ name, pasta, pathInicial = null, urlInicial 
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border border-dashed border-linha bg-painel-alto text-2xl text-apagado ${forma}`}
+          className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border border-dashed border-linha bg-painel-alto text-apagado transition active:scale-95 ${forma}`}
           aria-label="Escolher foto"
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="" className="h-full w-full object-cover" />
           ) : (
-            '📷'
+            <Icone nome="foto" className="h-7 w-7" />
           )}
         </button>
         <div className="flex flex-col items-start gap-1 text-sm">
-          <button type="button" className="font-medium text-marca" onClick={() => input.current?.click()} disabled={enviando}>
+          <button type="button" className="font-semibold text-sec" onClick={() => input.current?.click()} disabled={enviando}>
             {preview ? 'Trocar foto' : 'Adicionar foto'}
           </button>
           {preview && !enviando && (

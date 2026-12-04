@@ -27,11 +27,12 @@ export default function AndamentoParcelas({ situacao: s, numParcelas, parcelas, 
       </div>
 
       <div className="flex h-2.5 gap-0.5" aria-hidden>
-        {[...parcelas].sort((a, b) => a.numero - b.numero).map((p) => (
+        {[...parcelas].sort((a, b) => a.numero - b.numero).map((p, i) => (
           <div
             key={p.numero}
+            style={{ '--i': i } as React.CSSProperties}
             title={`${p.numero}ª: ${nomeMes(p.mesReferencia)}`}
-            className={`flex-1 rounded-sm ${p.mesReferencia < mes ? 'bg-folga' : p.mesReferencia === mes ? 'bg-marca' : 'bg-linha'}`}
+            className={`anima-faixa flex-1 rounded-sm ${p.mesReferencia < mes ? 'bg-folga' : p.mesReferencia === mes ? 'bg-marca' : 'bg-linha'}`}
           />
         ))}
       </div>

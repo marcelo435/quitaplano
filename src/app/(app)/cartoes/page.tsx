@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Cabecalho from '@/components/Cabecalho'
+import Icone from '@/components/Icone'
 import CartaoVisual from '@/components/CartaoVisual'
 import { exigirUsuario } from '@/lib/supabase/server'
 import { urlsAssinadas } from '@/lib/dados'
@@ -11,7 +12,7 @@ export default async function PaginaCartoes() {
 
   return (
     <>
-      <Cabecalho titulo="Cartões" acao={<Link href="/cartoes/novo" className="botao">+ Novo</Link>} />
+      <Cabecalho titulo="Cartões" acao={<Link href="/cartoes/novo" className="botao"><Icone nome="mais" /> Novo</Link>} />
       {!cartoes?.length ? (
         <div className="cartao text-center text-suave">
           <p>Nenhum cartão ainda.</p>
@@ -21,7 +22,7 @@ export default async function PaginaCartoes() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {cartoes.map((c) => (
             <li key={c.id}>
-              <Link href={`/cartoes/${c.id}`} className="block rounded-2xl transition-transform hover:-translate-y-0.5" aria-label={`Abrir ${c.nome}`}>
+              <Link href={`/cartoes/${c.id}`} className="block rounded-2xl transition-transform hover:-translate-y-0.5 active:scale-[0.98]" aria-label={`Abrir ${c.nome}`}>
                 <CartaoVisual
                   nome={c.nome}
                   descricao={c.descricao}

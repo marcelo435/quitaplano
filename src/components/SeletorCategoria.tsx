@@ -9,7 +9,7 @@ export default function SeletorCategoria({ name, tipo, valorInicial }: { name: s
       <p className="text-sm text-suave">
         <input type="hidden" name={name} value="" />
         {tipo.nome} não tem categorias.{' '}
-        <Link href={`/tipos/${tipo.id}`} className="font-semibold text-marca hover:underline">Criar categorias</Link>
+        <Link href={`/tipos/${tipo.id}`} className="font-semibold text-sec hover:underline">Criar categorias</Link>
       </p>
     )
   }

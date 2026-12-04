@@ -3,88 +3,124 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { sair } from '@/app/login/actions'
+import Icone, { type NomeIcone } from './Icone'
 
-const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+type Item = { href: string; rotulo: string; icone: NomeIcone }
 
-const ICONES: Record<string, React.ReactNode> = {
-  inicio: <path {...P} d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z" />,
-  cartoes: (
-    <g {...P}>
-      <rect x="3" y="6" width="18" height="13" rx="2.5" />
-      <path d="M3 10.5h18M7 15h4" />
-    </g>
-  ),
-  graficos: <path {...P} d="M5 20V11M12 20V5M19 20v-6" />,
-  tipos: (
-    <g {...P}>
-      <path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5l8 8-9 9z" />
-      <circle cx="8.5" cy="8.5" r="1.5" />
-    </g>
-  ),
-  quero: (
-    <g {...P}>
-      <rect x="3.5" y="9" width="17" height="11" rx="1.5" />
-      <path d="M2.5 9h19v-.5a1.5 1.5 0 0 0-1.5-1.5H4a1.5 1.5 0 0 0-1.5 1.5zM12 7v13M12 7c-1.5-3.5-5.5-3.5-5.5-1S10 7 12 7zM12 7c1.5-3.5 5.5-3.5 5.5-1S14 7 12 7z" />
-    </g>
-  ),
-  renda: (
-    <g {...P}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.9 2.5 2.1-1.1 1.9-2.5 1.9c-1.2 0-2.1-.5-2.6-1.3M12 6.5V8M12 16v1.5" />
-    </g>
-  ),
-}
+const INICIO: Item = { href: '/', rotulo: 'Início', icone: 'inicio' }
+const CARTOES: Item = { href: '/cartoes', rotulo: 'Cartões', icone: 'cartao' }
+const QUERO: Item = { href: '/desejos', rotulo: 'Quero', icone: 'presente' }
+const MAIS: Item = { href: '/mais', rotulo: 'Mais', icone: 'menu' }
 
-const ITENS = [
-  { href: '/', rotulo: 'Início', icone: 'inicio' },
-  { href: '/cartoes', rotulo: 'Cartões', icone: 'cartoes' },
-  { href: '/desejos', rotulo: 'Quero', icone: 'quero' },
-  { href: '/graficos', rotulo: 'Gráficos', icone: 'graficos' },
-  { href: '/tipos', rotulo: 'Tipos', icone: 'tipos' },
-  { href: '/renda', rotulo: 'Renda', icone: 'renda' },
+/** Celular: 4 abas + o botão de novo gasto no meio (posição 2 de 0 a 4). */
+const ABAS = [
+  { item: INICIO, posicao: 0 },
+  { item: CARTOES, posicao: 1 },
+  { item: QUERO, posicao: 3 },
+  { item: MAIS, posicao: 4 },
 ]
 
-function ativo(caminho: string, href: string) {
-  return href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(`${href}/`)
+/** Computador: tudo à vista na barra lateral. */
+const LATERAL: Item[] = [
+  INICIO,
+  CARTOES,
+  QUERO,
+  { href: '/graficos', rotulo: 'Gráficos', icone: 'grafico' },
+  { href: '/tipos', rotulo: 'Tipos', icone: 'etiqueta' },
+  { href: '/renda', rotulo: 'Renda', icone: 'renda' },
+  { href: '/mais', rotulo: 'Aparência', icone: 'paleta' },
+]
+
+const dentro = (caminho: string, href: string) => caminho === href || caminho.startsWith(`${href}/`)
+
+/** Qual aba do celular fica acesa: o que não tem aba própria (gráficos, tipos, renda) fica em "Mais". */
+function abaAtual(caminho: string): Item | null {
+  if (caminho === '/gastos/novo') return null // quem fica aceso é o botão +
+  if (dentro(caminho, '/cartoes')) return CARTOES
+  if (dentro(caminho, '/desejos')) return QUERO
+  if (['/mais', '/graficos', '/tipos', '/renda'].some((h) => dentro(caminho, h))) return MAIS
+  return INICIO
 }
 
 export default function NavApp() {
   const caminho = usePathname()
+  const aba = abaAtual(caminho)
+  const posicao = ABAS.find((a) => a.item === aba)?.posicao ?? null
+  const novoGasto = caminho === '/gastos/novo'
+
   return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-linha bg-painel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur
-                 md:inset-y-0 md:left-0 md:right-auto md:w-56 md:border-r md:border-t-0 md:bg-painel md:pb-0"
-    >
-      <div className="hidden px-5 pb-8 pt-7 md:block">
-        <span className="font-display text-lg font-bold text-marca">QuitaPlano</span>
-      </div>
-      <ul className="flex md:flex-col md:gap-1 md:px-3">
-        {ITENS.map((i) => {
-          const atual = ativo(caminho, i.href)
-          return (
-            <li key={i.href} className="flex-1 md:flex-none">
-              <Link
-                href={i.href}
-                aria-current={atual ? 'page' : undefined}
-                className={`relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[10.5px] font-semibold md:flex-row md:gap-3 md:rounded-xl md:px-3 md:py-2.5 md:text-sm ${
-                  atual ? 'text-marca md:bg-marca/10' : 'text-suave hover:text-texto md:hover:bg-painel-alto'
-                }`}
-              >
-                {atual && <span aria-hidden className="absolute top-0 h-0.5 w-8 rounded-full bg-marca md:hidden" />}
-                <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6 md:h-5 md:w-5">{ICONES[i.icone]}</svg>
-                {i.rotulo}
-              </Link>
-            </li>
-          )
-        })}
-        <li className="hidden md:mt-6 md:block">
-          <form action={sair}>
-            <button className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-suave hover:bg-painel-alto hover:text-texto">
-              Sair
-            </button>
-          </form>
-        </li>
-      </ul>
-    </nav>
+    <>
+      {/* Celular */}
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 border-t border-linha/70 bg-painel/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+        <ul className="relative flex">
+          <li
+            aria-hidden
+            className={`pointer-events-none absolute top-1.5 flex h-8 w-1/5 justify-center transition-[left,opacity] duration-300 ease-[cubic-bezier(.3,1.3,.5,1)] ${posicao === null ? 'opacity-0' : ''}`}
+            style={{ left: `${(posicao ?? 2) * 20}%` }}
+          >
+            <span className="h-8 w-14 rounded-full bg-sec/15" />
+          </li>
+          {ABAS.slice(0, 2).map(({ item }) => <Aba key={item.href} item={item} ativa={item === aba} />)}
+          <li className="flex w-1/5 justify-center">
+            <Link
+              href="/gastos/novo"
+              aria-label="Novo gasto"
+              aria-current={novoGasto ? 'page' : undefined}
+              className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-marca text-sobre-marca ring-4 ring-fundo transition hover:bg-marca-clara active:scale-90"
+            >
+              <Icone nome="mais" className={`h-7 w-7 transition-transform duration-300 ${novoGasto ? 'rotate-90' : ''}`} />
+            </Link>
+          </li>
+          {ABAS.slice(2).map(({ item }) => <Aba key={item.href} item={item} ativa={item === aba} />)}
+        </ul>
+      </nav>
+
+      {/* Computador */}
+      <nav aria-label="Principal" className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col bg-painel px-3 md:flex">
+        <span className="font-display px-3 pb-6 pt-7 text-lg font-extrabold text-marca">QuitaPlano</span>
+        <Link href="/gastos/novo" className="botao mb-5">
+          <Icone nome="mais" /> Novo gasto
+        </Link>
+        <ul className="flex flex-col gap-1">
+          {LATERAL.map((i) => {
+            const ativa = i.href === '/' ? caminho === '/' : dentro(caminho, i.href)
+            return (
+              <li key={i.href}>
+                <Link
+                  href={i.href}
+                  aria-current={ativa ? 'page' : undefined}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                    ativa ? 'bg-sec/15 text-sec' : 'text-suave hover:bg-painel-alto hover:text-texto'
+                  }`}
+                >
+                  <Icone nome={i.icone} />
+                  {i.rotulo}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <form action={sair} className="mt-auto pb-6">
+          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-suave transition-colors hover:bg-painel-alto hover:text-texto">
+            <Icone nome="sair" /> Sair
+          </button>
+        </form>
+      </nav>
+    </>
+  )
+}
+
+function Aba({ item, ativa }: { item: Item; ativa: boolean }) {
+  return (
+    <li className="w-1/5">
+      <Link
+        href={item.href}
+        aria-current={ativa ? 'page' : undefined}
+        className={`relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold transition-colors ${ativa ? 'text-sec' : 'text-suave hover:text-texto'}`}
+      >
+        <Icone nome={item.icone} className={`h-6 w-6 transition-transform duration-300 ${ativa ? '-translate-y-0.5' : ''}`} />
+        {item.rotulo}
+      </Link>
+    </li>
   )
 }

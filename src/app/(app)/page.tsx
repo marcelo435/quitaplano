@@ -6,7 +6,7 @@ import GraficoPorTipo from '@/components/graficos/GraficoPorTipo'
 import { exigirUsuario } from '@/lib/supabase/server'
 import { carregarParcelas, carregarRendas, urlsAssinadas } from '@/lib/dados'
 import { formatBRL } from '@/lib/dinheiro'
-import { mesAtual, type Mes } from '@/lib/mes'
+import { hojeISO, mesAtual, ultimoDiaDoMes, type Mes } from '@/lib/mes'
 import { FORA_DO_CARTAO, resumoDoMes, totaisPorCartao } from '@/lib/resumo'
 import { rotuloParcela } from '@/lib/fatura'
 
@@ -29,79 +29,84 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
   const fotosTipo = new Map((tipos ?? []).map((t) => [t.id, t.foto_path ? urls.get(t.foto_path) ?? null : null]))
 
   const resumo = resumoDoMes(parcelas, rendas, mes)
-  const porCartao = new Map(totaisPorCartao(parcelas, mes).map((c) => [c.cartaoId, c.totalCentavos]))
+  const porCartao = new Map<string | null, number>(totaisPorCartao(parcelas, mes).map((c) => [c.cartaoId, c.totalCentavos]))
   const temRenda = rendas.length > 0
 
+  const atual = mes === mesAtual()
+  const hoje = atual ? { dia: Number(hojeISO().slice(8, 10)), diasNoMes: ultimoDiaDoMes(mes) } : null
+  const faturas = [
+    ...(cartoes ?? []).map((c) => ({
+      chave: c.id, nome: c.nome, href: `/cartoes/${c.id}` as string | null,
+      fotoUrl: c.foto_path ? urls.get(c.foto_path) ?? null : null, totalCentavos: porCartao.get(c.id) ?? 0,
+    })),
+    { chave: 'fora', nome: FORA_DO_CARTAO, href: null, fotoUrl: null, totalCentavos: porCartao.get(null) ?? 0 },
+  ]
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <SeletorMes mes={mes} />
-      <MedidorOrcamento mes={mes} {...resumo} />
+      <MedidorOrcamento mes={mes} {...resumo} hoje={hoje} />
       {!temRenda && (
         <Link href="/renda" className="aviso block text-center font-semibold">Informe sua renda para ver quanto sobra</Link>
       )}
 
-      <section className="cartao">
-        <h2 className="titulo-secao">Gasto por tipo</h2>
-        <GraficoPorTipo parcelas={parcelas} mes={mes} fotos={fotosTipo} />
-      </section>
-
-      <section className="cartao">
-        <h2 className="titulo-secao mb-1">Faturas do mês</h2>
-        <ul className="divide-y divide-linha">
-          {(cartoes ?? []).map((c) => (
-            <li key={c.id}>
-              <Link href={`/cartoes/${c.id}`} className="flex items-center gap-3 py-2 hover:text-marca">
-                <Foto url={c.foto_path ? urls.get(c.foto_path) : null} tamanho={32} vazio="💳" />
-                <span className="flex-1">{c.nome}</span>
-                <span className="tabular-nums">{formatBRL(porCartao.get(c.id) ?? 0)}</span>
-              </Link>
-            </li>
-          ))}
-          <li className="flex items-center gap-3 py-2">
-            <Foto tamanho={32} vazio="💵" />
-            <span className="flex-1">{FORA_DO_CARTAO}</span>
-            <span className="tabular-nums">{formatBRL(porCartao.get(null) ?? 0)}</span>
-          </li>
+      <section aria-labelledby="titulo-faturas">
+        <h2 id="titulo-faturas" className="titulo-secao">Faturas do mês</h2>
+        <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {faturas.map((f, i) => {
+            const conteudo = (
+              <>
+                <Foto url={f.fotoUrl} tamanho={30} icone={f.href ? 'cartao' : 'dinheiro'} />
+                <span className="mt-3 block truncate text-sm text-suave">{f.nome}</span>
+                <span className="font-display block text-lg font-bold">{formatBRL(f.totalCentavos)}</span>
+              </>
+            )
+            return (
+              <li key={f.chave} className="anima-item w-40 shrink-0 snap-start" style={{ '--i': i } as React.CSSProperties}>
+                {f.href ? (
+                  <Link href={f.href} className="cartao block h-full transition hover:bg-painel-alto active:scale-[0.97]">{conteudo}</Link>
+                ) : (
+                  <div className="cartao h-full">{conteudo}</div>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </section>
 
       <section className="cartao">
-        <h2 className="titulo-secao mb-1">Gastos do mês</h2>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="titulo-secao mb-0">Gasto por tipo</h2>
+          <Link href={`/graficos?mes=${mes}`} className="text-sm font-semibold text-sec hover:underline">Ver gráficos</Link>
+        </div>
+        <GraficoPorTipo parcelas={parcelas} mes={mes} fotos={fotosTipo} />
+      </section>
+
+      <section aria-labelledby="titulo-gastos">
+        <h2 id="titulo-gastos" className="titulo-secao">Gastos do mês</h2>
         {parcelas.length === 0 ? (
-          <p className="text-sm text-suave">Nenhum gasto neste mês. Toque em + para lançar.</p>
+          <div className="cartao text-sm text-suave">Nenhum gasto neste mês. Toque no + para lançar.</div>
         ) : (
-          <ul className="divide-y divide-linha">
-            {parcelas.map((p) => (
-              <li key={`${p.gastoId}-${p.numero}`}>
-                <Link href={`/gastos/${p.gastoId}`} className="flex items-center gap-3 py-2 text-sm hover:text-marca">
-                  <Foto url={fotosTipo.get(p.tipoId)} tamanho={32} />
+          <ul className="cartao space-y-0.5 py-2">
+            {parcelas.map((p, i) => (
+              <li key={`${p.gastoId}-${p.numero}`} className="anima-item" style={{ '--i': i } as React.CSSProperties}>
+                <Link href={`/gastos/${p.gastoId}`} className="linha-toque flex items-center gap-3 py-2.5 text-sm">
+                  <Foto url={fotosTipo.get(p.tipoId)} tamanho={36} nome={p.tipoNome} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{p.descricao || p.tipoNome}</span>
-                    <span className="mt-0.5 flex items-center gap-2 text-xs text-suave">
-                      {p.categoriaNome && (
-                        <span className="shrink-0 rounded-md px-1.5 py-0.5 font-semibold text-texto ring-1 ring-linha">{p.categoriaNome}</span>
-                      )}
+                    <span className="block truncate font-medium">{p.descricao || p.tipoNome}</span>
+                    <span className="mt-1 flex items-center gap-1.5 text-xs text-suave">
+                      {p.categoriaNome && <span className="etiqueta">{p.categoriaNome}</span>}
+                      {rotuloParcela(p) && <span className="etiqueta">{rotuloParcela(p)}</span>}
                       <span className="truncate">{p.cartaoNome ?? FORA_DO_CARTAO}</span>
-                      {rotuloParcela(p) && (
-                        <span className="shrink-0 rounded-md bg-painel-alto px-1.5 py-0.5 font-semibold text-texto">{rotuloParcela(p)}</span>
-                      )}
                     </span>
                   </span>
-                  <span className="font-semibold">{formatBRL(p.valorCentavos)}</span>
+                  <span className="font-bold">{formatBRL(p.valorCentavos)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
       </section>
-
-      <Link
-        href="/gastos/novo"
-        aria-label="Novo gasto"
-        className="fixed bottom-24 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-marca text-sobre-marca shadow-[0_8px_24px_-6px_rgba(232,184,74,0.55)] hover:bg-marca-clara md:bottom-8 md:right-8"
-      >
-        <svg aria-hidden viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-      </Link>
     </div>
   )
 }

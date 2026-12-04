@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import Cabecalho from '@/components/Cabecalho'
+import Icone from '@/components/Icone'
 import Foto from '@/components/Foto'
+import NumeroAnimado from '@/components/NumeroAnimado'
 import { exigirUsuario } from '@/lib/supabase/server'
 import { urlsAssinadas } from '@/lib/dados'
 import { progressoDesejo, resumoDesejos } from '@/lib/desejos'
@@ -22,7 +24,7 @@ export default async function PaginaDesejos() {
 
   return (
     <>
-      <Cabecalho titulo="Quero" acao={<Link href="/desejos/novo" className="botao">+ Novo</Link>} />
+      <Cabecalho titulo="Quero" acao={<Link href="/desejos/novo" className="botao"><Icone nome="mais" /> Novo</Link>} />
 
       {abertos.length === 0 ? (
         <div className="cartao text-center text-suave">
@@ -35,22 +37,23 @@ export default async function PaginaDesejos() {
             <p className="text-sm font-medium text-suave">
               Falta juntar para {resumo.quantidade} {resumo.quantidade === 1 ? 'item' : 'itens'}
             </p>
-            <p className="font-display mt-1 text-[clamp(2rem,9vw,2.75rem)] font-bold leading-none tracking-tight text-marca">
-              {formatBRL(resumo.faltaCentavos)}
-            </p>
+            <NumeroAnimado
+              centavos={resumo.faltaCentavos}
+              className="font-display mt-1 block text-[clamp(2.25rem,10vw,3rem)] font-extrabold leading-none text-marca"
+            />
             <p className="mt-2 text-xs text-suave">
               Guardado {formatBRL(resumo.guardadoCentavos)} de {formatBRL(resumo.precoCentavos)}
             </p>
           </section>
 
           <ul className="space-y-3">
-            {abertos.map((d) => {
+            {abertos.map((d, i) => {
               const { faltaCentavos, pct } = progressoDesejo(d.preco_centavos, d.guardado_centavos)
               const classificacao = [d.tipos?.nome, d.categorias?.nome].filter(Boolean).join(' / ')
               return (
-                <li key={d.id}>
-                  <Link href={`/desejos/${d.id}`} className="cartao flex gap-3 hover:ring-marca/60">
-                    <Foto url={d.foto_path ? urls.get(d.foto_path) : null} tamanho={64} vazio="🎁" />
+                <li key={d.id} className="anima-item" style={{ '--i': i } as React.CSSProperties}>
+                  <Link href={`/desejos/${d.id}`} className="cartao flex gap-3 transition hover:bg-painel-alto active:scale-[0.98]">
+                    <Foto url={d.foto_path ? urls.get(d.foto_path) : null} tamanho={64} icone="presente" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <p className="truncate font-bold">{d.nome}</p>
@@ -62,7 +65,7 @@ export default async function PaginaDesejos() {
                         role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
                         aria-label={`Quanto já foi guardado para ${d.nome}`}
                       >
-                        <div className="h-full rounded-full bg-folga" style={{ width: `${pct}%` }} />
+                        <div className="anima-barra h-full rounded-full bg-sec" style={{ width: `${pct}%`, '--i': i } as React.CSSProperties} />
                       </div>
                       <p className="mt-1 text-xs text-suave">
                         {faltaCentavos === 0 ? 'Já dá para comprar.' : `${pct}% guardado, faltam ${formatBRL(faltaCentavos)}`}
@@ -83,7 +86,7 @@ export default async function PaginaDesejos() {
             {comprados.map((d) => (
               <li key={d.id}>
                 <Link href={`/desejos/${d.id}`} className="flex items-center gap-3 py-2 text-sm text-suave hover:text-texto">
-                  <Foto url={d.foto_path ? urls.get(d.foto_path) : null} tamanho={36} vazio="🎁" />
+                  <Foto url={d.foto_path ? urls.get(d.foto_path) : null} tamanho={36} icone="presente" />
                   <span className="min-w-0 flex-1 truncate">{d.nome}</span>
                   <span className="shrink-0">em {dataCurta(d.comprado_em!)}</span>
                 </Link>

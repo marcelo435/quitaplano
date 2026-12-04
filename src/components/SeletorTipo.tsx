@@ -12,7 +12,7 @@ type Props = {
 }
 
 const estiloOpcao =
-  'flex h-full flex-col items-center gap-1 rounded-xl border border-linha bg-painel p-2 text-center text-xs peer-checked:border-marca peer-checked:bg-marca/10 peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-marca/40'
+  'flex h-full flex-col items-center gap-1 rounded-xl border border-linha bg-painel p-2 text-center text-xs transition active:scale-95 peer-checked:border-sec peer-checked:bg-sec/10 peer-checked:font-semibold peer-checked:text-sec peer-checked:[animation:qp-pulo_.3s_ease-out] peer-focus-visible:ring-2 peer-focus-visible:ring-sec/40'
 
 export default function SeletorTipo({ name, tipos, valorInicial, onChange, opcional }: Props) {
   return (
@@ -40,7 +40,7 @@ export default function SeletorTipo({ name, tipos, valorInicial, onChange, opcio
               className="peer sr-only"
             />
             <span className={estiloOpcao}>
-              <Foto url={t.fotoUrl} tamanho={44} />
+              <Foto url={t.fotoUrl} tamanho={44} nome={t.nome} />
               <span className="line-clamp-2">{t.nome}</span>
             </span>
           </label>

@@ -34,10 +34,10 @@ export default async function AbaCartao({ params }: PageProps<'/cartoes/[id]'>) 
       <h2 className="titulo-secao">Faturas</h2>
       <div className="space-y-3">
         {faturas.map((f, i) => (
-          <section key={f.mes} className={`cartao ${i === 0 ? 'ring-marca/50' : ''}`}>
+          <section key={f.mes} className={`cartao ${i === 0 ? 'ring-1 ring-sec/50' : ''}`}>
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="font-bold first-letter:uppercase">
-                {nomeMes(f.mes)} {i === 0 && <span className="ml-1 rounded-full bg-marca px-2 py-0.5 text-xs font-bold normal-case text-sobre-marca">atual</span>}
+                {nomeMes(f.mes)} {i === 0 && <span className="ml-1 rounded-full bg-sec px-2 py-0.5 text-xs font-bold normal-case text-sobre-sec">atual</span>}
               </h3>
               <span className="font-display text-lg font-bold">{formatBRL(f.totalCentavos)}</span>
             </div>
@@ -46,7 +46,7 @@ export default async function AbaCartao({ params }: PageProps<'/cartoes/[id]'>) 
               <ul className="mt-3 divide-y divide-linha">
                 {f.parcelas.map((p) => (
                   <li key={`${p.gastoId}-${p.numero}`}>
-                    <Link href={`/gastos/${p.gastoId}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-marca">
+                    <Link href={`/gastos/${p.gastoId}`} className="linha-toque flex items-center justify-between gap-3 py-2 text-sm">
                       <span className="flex min-w-0 items-center gap-2">
                         <span className="truncate">{p.descricao || p.tipoNome}</span>
                         {rotuloParcela(p) && (

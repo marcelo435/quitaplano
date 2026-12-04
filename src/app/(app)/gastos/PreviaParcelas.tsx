@@ -22,7 +22,7 @@ export default function PreviaParcelas({ valorCentavos, numParcelas, parcelaInic
   const ultima = meses[numParcelas - 1]
 
   return (
-    <div role="status" aria-live="polite" className="rounded-xl border border-linha bg-painel-alto/60 p-3 text-sm">
+    <div role="status" aria-live="polite" className="rounded-xl border-l-4 border-sec bg-painel-alto/60 p-3 text-sm">
       {valores && (
         <p className="font-semibold text-texto">
           {valores[0] === valores[1]
