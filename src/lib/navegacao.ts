@@ -9,7 +9,10 @@ export function voltarSeguro(valor: unknown, padrao: string): string {
   try {
     const u = new URL(valor, ORIGEM_FALSA)
     if (u.origin !== ORIGEM_FALSA) return padrao
-    return u.pathname + u.search + u.hash
+    // Confere o resultado já normalizado: "/.//site" vira "//site", que o navegador trata como outro site.
+    const caminho = u.pathname + u.search + u.hash
+    if (!caminho.startsWith('/') || caminho.startsWith('//')) return padrao
+    return caminho
   } catch {
     return padrao
   }

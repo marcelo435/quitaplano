@@ -21,3 +21,7 @@ test('recusa caracteres invisíveis que o navegador apaga e viram //site', () =>
 test('mantém busca e âncora do caminho', () => {
   expect(voltarSeguro('/graficos?mes=2026-12#tipo-1', '/')).toBe('/graficos?mes=2026-12#tipo-1')
 })
+
+test('recusa caminho que, normalizado, vira //site', () => {
+  for (const v of ['/.//mal.com', '/a/..//mal.com', '/%2e//mal.com']) expect(voltarSeguro(v, '/padrao')).toBe('/padrao')
+})
