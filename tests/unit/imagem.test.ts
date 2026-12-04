@@ -31,6 +31,8 @@ describe('comprimirImagem quando o navegador não consegue ler a foto', () => {
     falhaAoLer()
     const outro = new File([new Uint8Array([1])], 'foto.webp', { type: 'image/webp' })
     await expect(comprimirImagem(outro)).rejects.toThrow('Não foi possível abrir esta foto. Escolha uma foto JPG ou PNG.')
+  })
+})
 
 describe('fotoParaDescartar', () => {
   test('foto enviada nesta edição e depois trocada ou removida é descartada', () => {

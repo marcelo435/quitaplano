@@ -33,6 +33,8 @@ describe('dataValida', () => {
     expect(dataValida('2026-05-00')).toBe(false)
     expect(dataValida('04/12/2026')).toBe(false)
     expect(dataValida('')).toBe(false)
+  })
+})
 
 describe('opcoesAno', () => {
   test('vai de 5 anos antes a 2 depois do ano atual', () => {
