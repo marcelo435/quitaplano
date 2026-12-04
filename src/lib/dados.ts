@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/types/db'
 import { BUCKET_FOTOS } from './imagem'
+import { addMeses, mesDeData, mesParaData, type Mes } from './mes'
 
 /** Gera URLs assinadas (1 h) para as fotos privadas. Chave = path. */
 export async function urlsAssinadas(supabase: SupabaseClient, paths: (string | null | undefined)[]) {
@@ -9,4 +11,50 @@ export async function urlsAssinadas(supabase: SupabaseClient, paths: (string | n
   const { data } = await supabase.storage.from(BUCKET_FOTOS).createSignedUrls(unicos, 3600)
   data?.forEach((d) => { if (d.path && d.signedUrl) mapa.set(d.path, d.signedUrl) })
   return mapa
+}
+
+export type Cliente = SupabaseClient<Database>
+
+export type ParcelaFatura = {
+  gastoId: string
+  descricao: string
+  numero: number
+  numParcelas: number
+  valorCentavos: number
+  tipoNome: string
+}
+export type Fatura = { mes: Mes; totalCentavos: number; parcelas: ParcelaFatura[] }
+
+export function mesesEntre(de: Mes, ate: Mes): Mes[] {
+  const meses: Mes[] = []
+  for (let m = de; m <= ate; m = addMeses(m, 1)) meses.push(m)
+  return meses
+}
+
+export async function carregarFaturasCartao(supabase: Cliente, cartaoId: string, de: Mes, ate: Mes): Promise<Fatura[]> {
+  const { data, error } = await supabase
+    .from('parcelas')
+    .select('gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, cartao_id, data_compra, tipos(nome))')
+    .eq('gastos.cartao_id', cartaoId)
+    .gte('mes_referencia', mesParaData(de))
+    .lte('mes_referencia', mesParaData(ate))
+    .order('mes_referencia')
+  if (error) throw error
+
+  const porMes = new Map<Mes, Fatura>(mesesEntre(de, ate).map((m) => [m, { mes: m, totalCentavos: 0, parcelas: [] }]))
+  const ordenadas = [...(data ?? [])].sort((a, b) => b.gastos.data_compra.localeCompare(a.gastos.data_compra))
+  for (const p of ordenadas) {
+    const f = porMes.get(mesDeData(p.mes_referencia))
+    if (!f) continue
+    f.totalCentavos += p.valor_centavos
+    f.parcelas.push({
+      gastoId: p.gasto_id,
+      descricao: p.gastos.descricao,
+      numero: p.numero,
+      numParcelas: p.gastos.num_parcelas,
+      valorCentavos: p.valor_centavos,
+      tipoNome: p.gastos.tipos?.nome ?? '',
+    })
+  }
+  return [...porMes.values()]
 }
