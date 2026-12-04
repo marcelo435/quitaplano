@@ -8,6 +8,7 @@ import { carregarParcelas, carregarRendas, urlsAssinadas } from '@/lib/dados'
 import { formatBRL } from '@/lib/dinheiro'
 import { mesAtual, type Mes } from '@/lib/mes'
 import { FORA_DO_CARTAO, resumoDoMes, totaisPorCartao } from '@/lib/resumo'
+import { rotuloParcela } from '@/lib/fatura'
 
 function mesValido(v: unknown): v is Mes {
   return typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(v)
@@ -78,7 +79,7 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
                     <span className="block truncate">{p.descricao || p.tipoNome}</span>
                     <span className="block text-xs text-stone-500">
                       {p.cartaoNome ?? FORA_DO_CARTAO}
-                      {p.numParcelas > 1 && ` · ${p.numero}/${p.numParcelas}`}
+                      {rotuloParcela(p) && ` · ${rotuloParcela(p)}`}
                     </span>
                   </span>
                   <span className="tabular-nums">{formatBRL(p.valorCentavos)}</span>

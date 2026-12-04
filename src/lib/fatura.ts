@@ -61,3 +61,10 @@ export function precisaRegerarParcelas(antes: CamposParcelamento, depois: Campos
     antes.numParcelas !== depois.numParcelas
   )
 }
+
+/** Rótulo da parcela: null à vista, "Quitação" na parcela que encerrou o parcelamento, senão "n/N". */
+export function rotuloParcela(p: { numero: number; numParcelas: number; encerradoNaParcela: number | null }): string | null {
+  if (p.encerradoNaParcela === p.numero) return 'Quitação'
+  if (p.numParcelas <= 1) return null
+  return `${p.numero}/${p.numParcelas}`
+}
