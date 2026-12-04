@@ -16,7 +16,7 @@ export default function CampoValor({ name, id = name, rotulo = 'Valor', valorIni
     <div>
       <label htmlFor={id} className="rotulo">{rotulo}</label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500">R$</span>
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-suave">R$</span>
         <input
           id={id}
           name={name}
@@ -27,11 +27,11 @@ export default function CampoValor({ name, id = name, rotulo = 'Valor', valorIni
           autoFocus={autoFocus}
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          className={`campo pl-10 text-lg ${invalido ? 'border-red-400' : ''}`}
+          className={`campo pl-10 text-lg ${invalido ? 'border-alerta' : ''}`}
           aria-invalid={invalido}
         />
       </div>
-      {invalido && <p className="mt-1 text-sm text-red-600">Valor inválido. Ex.: 1.234,56</p>}
+      {invalido && <p className="mt-1 text-sm text-alerta">Valor inválido. Ex.: 1.234,56</p>}
     </div>
   )
 }

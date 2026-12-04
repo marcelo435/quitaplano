@@ -13,7 +13,7 @@ export default async function PaginaTipos() {
     <>
       <Cabecalho titulo="Tipos" acao={<Link href="/tipos/novo" className="botao">+ Novo</Link>} />
       {!tipos?.length ? (
-        <div className="cartao text-center text-stone-600">
+        <div className="cartao text-center text-suave">
           <p>Nenhum tipo ainda.</p>
           <p className="text-sm">Crie tipos como “Mercado” ou “Gasolina” para organizar seus gastos.</p>
         </div>

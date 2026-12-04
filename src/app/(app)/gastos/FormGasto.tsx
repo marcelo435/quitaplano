@@ -38,7 +38,7 @@ export default function FormGasto({ tipos, cartoes, hoje, gasto, fotoUrl, cartao
     <form onSubmit={acao} className="cartao space-y-5">
       {gasto && <input type="hidden" name="id" value={gasto.id} />}
       {travado && (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p className="aviso">
           Parcelamento encerrado na parcela {gasto!.encerrado_na_parcela}. Valor, data, cartão e parcelas não podem mais ser alterados.
         </p>
       )}

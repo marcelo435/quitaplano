@@ -33,21 +33,21 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
   const temRenda = rendas.length > 0
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <SeletorMes mes={mes} />
-      <MedidorOrcamento {...resumo} />
+      <MedidorOrcamento mes={mes} {...resumo} />
       {!temRenda && (
-        <Link href="/renda" className="cartao block text-center text-marca">Informe sua renda →</Link>
+        <Link href="/renda" className="aviso block text-center font-semibold">Informe sua renda para ver quanto sobra</Link>
       )}
 
       <section className="cartao">
-        <h2 className="mb-3 font-semibold">Gasto por tipo</h2>
+        <h2 className="titulo-secao">Gasto por tipo</h2>
         <GraficoPorTipo parcelas={parcelas} mes={mes} fotos={fotosTipo} />
       </section>
 
       <section className="cartao">
-        <h2 className="mb-2 font-semibold">Faturas do mês</h2>
-        <ul className="divide-y divide-stone-100">
+        <h2 className="titulo-secao mb-1">Faturas do mês</h2>
+        <ul className="divide-y divide-linha">
           {(cartoes ?? []).map((c) => (
             <li key={c.id}>
               <Link href={`/cartoes/${c.id}`} className="flex items-center gap-3 py-2 hover:text-marca">
@@ -66,23 +66,25 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
       </section>
 
       <section className="cartao">
-        <h2 className="mb-2 font-semibold">Gastos do mês</h2>
+        <h2 className="titulo-secao mb-1">Gastos do mês</h2>
         {parcelas.length === 0 ? (
-          <p className="text-sm text-stone-500">Nenhum gasto neste mês. Toque em + para lançar.</p>
+          <p className="text-sm text-suave">Nenhum gasto neste mês. Toque em + para lançar.</p>
         ) : (
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-linha">
             {parcelas.map((p) => (
               <li key={`${p.gastoId}-${p.numero}`}>
                 <Link href={`/gastos/${p.gastoId}`} className="flex items-center gap-3 py-2 text-sm hover:text-marca">
                   <Foto url={fotosTipo.get(p.tipoId)} tamanho={32} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{p.descricao || p.tipoNome}</span>
-                    <span className="block text-xs text-stone-500">
-                      {p.cartaoNome ?? FORA_DO_CARTAO}
-                      {rotuloParcela(p) && ` · ${rotuloParcela(p)}`}
+                    <span className="mt-0.5 flex items-center gap-2 text-xs text-suave">
+                      <span className="truncate">{p.cartaoNome ?? FORA_DO_CARTAO}</span>
+                      {rotuloParcela(p) && (
+                        <span className="shrink-0 rounded-md bg-painel-alto px-1.5 py-0.5 font-semibold text-texto">{rotuloParcela(p)}</span>
+                      )}
                     </span>
                   </span>
-                  <span className="tabular-nums">{formatBRL(p.valorCentavos)}</span>
+                  <span className="font-semibold">{formatBRL(p.valorCentavos)}</span>
                 </Link>
               </li>
             ))}
@@ -93,9 +95,9 @@ export default async function Inicio({ searchParams }: PageProps<'/'>) {
       <Link
         href="/gastos/novo"
         aria-label="Novo gasto"
-        className="fixed bottom-24 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-marca text-3xl text-white shadow-lg hover:bg-marca-escura md:bottom-8 md:right-8"
+        className="fixed bottom-24 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-marca text-sobre-marca shadow-[0_8px_24px_-6px_rgba(232,184,74,0.55)] hover:bg-marca-clara md:bottom-8 md:right-8"
       >
-        +
+        <svg aria-hidden viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
       </Link>
     </div>
   )

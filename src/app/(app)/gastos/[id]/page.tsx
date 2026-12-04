@@ -38,12 +38,12 @@ export default async function EditarGasto({ params }: PageProps<'/gastos/[id]'>)
         {parcelas && parcelas.length > 0 && (
           <section className="cartao">
             <h2 className="mb-2 font-semibold">Parcelas</h2>
-            <ul className="divide-y divide-stone-100 text-sm">
+            <ul className="divide-y divide-linha text-sm">
               {parcelas.map((p) => (
                 <li key={p.numero} className="flex justify-between py-2">
                   <span>
                     {rotuloParcela({ numero: p.numero, numParcelas: gasto.num_parcelas, encerradoNaParcela: gasto.encerrado_na_parcela }) ?? 'À vista'}
-                    <span className="ml-2 text-stone-500">{nomeMes(mesDeData(p.mes_referencia))}</span>
+                    <span className="ml-2 text-suave">{nomeMes(mesDeData(p.mes_referencia))}</span>
                   </span>
                   <span className="tabular-nums">{formatBRL(p.valor_centavos)}</span>
                 </li>

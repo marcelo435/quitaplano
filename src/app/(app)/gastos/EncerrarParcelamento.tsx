@@ -34,7 +34,7 @@ export default function EncerrarParcelamento({ gastoId, numParcelas }: { gastoId
       }}
     >
       <h2 className="font-semibold">Encerrar parcelamento</h2>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-suave">
         As parcelas anteriores continuam nos meses delas. Se você quitou o restante, informe quanto pagou: esse valor entra no mês da parcela escolhida. Em caso de devolução, deixe 0.
       </p>
       <div>

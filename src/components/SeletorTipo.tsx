@@ -17,7 +17,7 @@ export default function SeletorTipo({ name, tipos, valorInicial }: { name: strin
               required={i === 0}
               className="peer sr-only"
             />
-            <span className="flex flex-col items-center gap-1 rounded-xl border border-stone-200 bg-white p-2 text-center text-xs peer-checked:border-marca peer-checked:bg-teal-50 peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-marca/40">
+            <span className="flex flex-col items-center gap-1 rounded-xl border border-linha bg-painel p-2 text-center text-xs peer-checked:border-marca peer-checked:bg-marca/10 peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-marca/40">
               <Foto url={t.fotoUrl} tamanho={44} />
               <span className="line-clamp-2">{t.nome}</span>
             </span>

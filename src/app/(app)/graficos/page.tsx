@@ -44,13 +44,13 @@ export default async function PaginaGraficos({ searchParams }: PageProps<'/grafi
         <section className="cartao">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="font-semibold">Gasto x renda</h2>
-            <div className="flex rounded-xl bg-stone-100 p-1 text-sm" role="group" aria-label="Período">
+            <div className="flex rounded-xl bg-painel-alto p-1 text-sm" role="group" aria-label="Período">
               {[6, 12].map((n) => (
                 <Link
                   key={n}
                   href={`/graficos?periodo=${n}&mes=${mes}`}
                   aria-current={periodo === n ? 'true' : undefined}
-                  className={`rounded-lg px-3 py-1 ${periodo === n ? 'bg-white font-semibold shadow-sm' : 'text-stone-600'}`}
+                  className={`rounded-lg px-3 py-1 ${periodo === n ? 'bg-painel font-semibold shadow-sm' : 'text-suave'}`}
                 >
                   {n} meses
                 </Link>
@@ -59,18 +59,18 @@ export default async function PaginaGraficos({ searchParams }: PageProps<'/grafi
           </div>
           <GraficoEvolucao dados={pontos} />
           <details className="mt-3 text-sm">
-            <summary className="cursor-pointer text-stone-600">Ver tabela</summary>
+            <summary className="cursor-pointer text-suave">Ver tabela</summary>
             <table className="mt-2 w-full tabular-nums">
-              <thead className="text-left text-xs text-stone-500">
+              <thead className="text-left text-xs text-suave">
                 <tr><th className="py-1 font-medium">Mês</th><th className="py-1 text-right font-medium">Gasto</th><th className="py-1 text-right font-medium">Renda</th><th className="py-1 text-right font-medium">Sobra</th></tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-linha">
                 {pontos.map((p) => (
                   <tr key={p.mes}>
                     <td className="py-1">{p.rotulo}</td>
                     <td className="py-1 text-right">{formatBRL(p.gastoCentavos)}</td>
                     <td className="py-1 text-right">{formatBRL(p.rendaCentavos)}</td>
-                    <td className={`py-1 text-right ${p.rendaCentavos - p.gastoCentavos < 0 ? 'text-red-700' : ''}`}>{formatBRL(p.rendaCentavos - p.gastoCentavos)}</td>
+                    <td className={`py-1 text-right ${p.rendaCentavos - p.gastoCentavos < 0 ? 'text-alerta' : ''}`}>{formatBRL(p.rendaCentavos - p.gastoCentavos)}</td>
                   </tr>
                 ))}
               </tbody>

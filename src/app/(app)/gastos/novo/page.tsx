@@ -15,7 +15,7 @@ export default async function NovoGasto({ searchParams }: PageProps<'/gastos/nov
       <Cabecalho titulo="Novo gasto" voltar="/" />
       {tipos.length === 0 ? (
         <div className="cartao space-y-3 text-center">
-          <p className="text-stone-700">Para lançar gastos, crie pelo menos um tipo (ex.: Mercado).</p>
+          <p className="text-suave">Para lançar gastos, crie pelo menos um tipo (ex.: Mercado).</p>
           <Link href="/tipos/novo" className="botao">Crie um tipo primeiro</Link>
         </div>
       ) : (

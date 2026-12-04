@@ -60,7 +60,7 @@ export default function CampoFoto({ name, pasta, pathInicial = null, urlInicial 
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border border-dashed border-stone-300 bg-stone-50 text-2xl text-stone-400 ${forma}`}
+          className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border border-dashed border-linha bg-painel-alto text-2xl text-apagado ${forma}`}
           aria-label="Escolher foto"
         >
           {preview ? (
@@ -75,11 +75,11 @@ export default function CampoFoto({ name, pasta, pathInicial = null, urlInicial 
             {preview ? 'Trocar foto' : 'Adicionar foto'}
           </button>
           {preview && !enviando && (
-            <button type="button" className="text-stone-500" onClick={() => { void descartar(path); setPath(null); setPreview(null) }}>
+            <button type="button" className="text-suave" onClick={() => { void descartar(path); setPath(null); setPreview(null) }}>
               Remover foto
             </button>
           )}
-          {enviando && <span className="text-stone-500">Enviando foto…</span>}
+          {enviando && <span className="text-suave">Enviando foto…</span>}
         </div>
       </div>
       {erro && <p className="erro mt-2">{erro}</p>}

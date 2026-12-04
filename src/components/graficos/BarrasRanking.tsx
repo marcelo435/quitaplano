@@ -7,7 +7,7 @@ export type ItemRanking = { chave: string; nome: string; totalCentavos: number; 
 
 /** Barras horizontais ordenadas (maior primeiro), uma cor, valor sempre visível. */
 export default function BarrasRanking({ itens, rotulo }: { itens: ItemRanking[]; rotulo: string }) {
-  if (!itens.length) return <p className="text-sm text-stone-500">Sem gastos neste mês.</p>
+  if (!itens.length) return <p className="text-sm text-suave">Sem gastos neste mês.</p>
   const max = Math.max(...itens.map((i) => i.totalCentavos))
   const total = itens.reduce((s, i) => s + i.totalCentavos, 0)
   return (
@@ -21,7 +21,7 @@ export default function BarrasRanking({ itens, rotulo }: { itens: ItemRanking[];
               <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="truncate font-medium">{i.nome}</span>
                 <span className="shrink-0 tabular-nums">
-                  {formatBRL(i.totalCentavos)} <span className="text-xs text-stone-500">{pct}%</span>
+                  {formatBRL(i.totalCentavos)} <span className="text-xs text-suave">{pct}%</span>
                 </span>
               </div>
               <div className="mt-1 h-2 w-full">
@@ -35,7 +35,7 @@ export default function BarrasRanking({ itens, rotulo }: { itens: ItemRanking[];
         )
         return (
           <li key={i.chave}>
-            {i.href ? <Link href={i.href} className="block rounded-xl hover:bg-stone-50">{conteudo}</Link> : conteudo}
+            {i.href ? <Link href={i.href} className="block rounded-xl hover:bg-painel-alto">{conteudo}</Link> : conteudo}
           </li>
         )
       })}
