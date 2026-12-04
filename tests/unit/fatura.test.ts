@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { dividirValor, gerarParcelas, mesPrimeiraParcela, precisaRegerarParcelas } from '@/lib/fatura'
+import { dividirValor, gerarParcelas, mesPrimeiraParcela, precisaRegerarParcelas, rotuloParcela } from '@/lib/fatura'
 
 const nubank = { diaFechamento: 10, diaVencimento: 17 }
 const fecha25 = { diaFechamento: 25, diaVencimento: 5 }
@@ -59,5 +59,20 @@ describe('precisaRegerarParcelas', () => {
     expect(precisaRegerarParcelas(base, { ...base, dataCompra: '2026-12-02' })).toBe(true)
     expect(precisaRegerarParcelas(base, { ...base, cartaoId: null })).toBe(true)
     expect(precisaRegerarParcelas(base, { ...base, numParcelas: 3 })).toBe(true)
+  })
+})
+
+describe('rotuloParcela', () => {
+  test('à vista não tem rótulo', () => {
+    expect(rotuloParcela({ numero: 1, numParcelas: 1, encerradoNaParcela: null })).toBeNull()
+  })
+  test('parcela comum mostra número/total', () => {
+    expect(rotuloParcela({ numero: 3, numParcelas: 10, encerradoNaParcela: null })).toBe('3/10')
+  })
+  test('parcela anterior ao encerramento continua número/total', () => {
+    expect(rotuloParcela({ numero: 3, numParcelas: 10, encerradoNaParcela: 4 })).toBe('3/10')
+  })
+  test('parcela no número do encerramento é a quitação', () => {
+    expect(rotuloParcela({ numero: 4, numParcelas: 10, encerradoNaParcela: 4 })).toBe('Quitação')
   })
 })

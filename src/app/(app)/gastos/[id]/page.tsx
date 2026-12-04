@@ -8,6 +8,7 @@ import { hojeISO, mesDeData, nomeMes } from '@/lib/mes'
 import FormGasto from '../FormGasto'
 import EncerrarParcelamento from '../EncerrarParcelamento'
 import { excluirGasto } from '../actions'
+import { rotuloParcela } from '@/lib/fatura'
 
 export default async function EditarGasto({ params }: PageProps<'/gastos/[id]'>) {
   const { id } = await params
@@ -41,7 +42,7 @@ export default async function EditarGasto({ params }: PageProps<'/gastos/[id]'>)
               {parcelas.map((p) => (
                 <li key={p.numero} className="flex justify-between py-2">
                   <span>
-                    {gasto.encerrado_na_parcela === p.numero ? 'Quitação' : `${p.numero}/${gasto.num_parcelas}`}
+                    {rotuloParcela({ numero: p.numero, numParcelas: gasto.num_parcelas, encerradoNaParcela: gasto.encerrado_na_parcela }) ?? 'À vista'}
                     <span className="ml-2 text-stone-500">{nomeMes(mesDeData(p.mes_referencia))}</span>
                   </span>
                   <span className="tabular-nums">{formatBRL(p.valor_centavos)}</span>

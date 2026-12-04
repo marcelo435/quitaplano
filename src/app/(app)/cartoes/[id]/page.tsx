@@ -6,6 +6,7 @@ import { exigirUsuario } from '@/lib/supabase/server'
 import { carregarFaturasCartao, urlsAssinadas } from '@/lib/dados'
 import { formatBRL } from '@/lib/dinheiro'
 import { addMeses, mesAtual, nomeMes } from '@/lib/mes'
+import { rotuloParcela } from '@/lib/fatura'
 
 export default async function AbaCartao({ params }: PageProps<'/cartoes/[id]'>) {
   const { id } = await params
@@ -45,7 +46,7 @@ export default async function AbaCartao({ params }: PageProps<'/cartoes/[id]'>) 
                     <Link href={`/gastos/${p.gastoId}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-marca">
                       <span className="min-w-0 truncate">
                         {p.descricao || p.tipoNome}
-                        {p.numParcelas > 1 && <span className="text-stone-500"> — {p.numero}/{p.numParcelas}</span>}
+                        {rotuloParcela(p) && <span className="text-stone-500"> — {rotuloParcela(p)}</span>}
                       </span>
                       <span className="tabular-nums">{formatBRL(p.valorCentavos)}</span>
                     </Link>

@@ -22,6 +22,7 @@ export type ParcelaFatura = {
   descricao: string
   numero: number
   numParcelas: number
+  encerradoNaParcela: number | null
   valorCentavos: number
   tipoNome: string
 }
@@ -37,7 +38,7 @@ export async function carregarFaturasCartao(supabase: Cliente, cartaoId: string,
   const data = await buscarTodas((i, f) =>
     supabase
       .from('parcelas')
-      .select('id, gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, cartao_id, data_compra, tipos(nome))')
+      .select('id, gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, encerrado_na_parcela, cartao_id, data_compra, tipos(nome))')
       .eq('gastos.cartao_id', cartaoId)
       .gte('mes_referencia', mesParaData(de))
       .lte('mes_referencia', mesParaData(ate))
@@ -56,6 +57,7 @@ export async function carregarFaturasCartao(supabase: Cliente, cartaoId: string,
       descricao: p.gastos.descricao,
       numero: p.numero,
       numParcelas: p.gastos.num_parcelas,
+      encerradoNaParcela: p.gastos.encerrado_na_parcela,
       valorCentavos: p.valor_centavos,
       tipoNome: p.gastos.tipos?.nome ?? '',
     })
@@ -81,6 +83,7 @@ export type ParcelaDetalhe = ParcelaComInfo & {
   descricao: string
   numero: number
   numParcelas: number
+  encerradoNaParcela: number | null
   dataCompra: string
 }
 
@@ -88,7 +91,7 @@ export async function carregarParcelas(supabase: Cliente, de: Mes, ate: Mes): Pr
   const data = await buscarTodas((i, f) =>
     supabase
       .from('parcelas')
-      .select('id, gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, data_compra, tipo_id, cartao_id, tipos(nome), cartoes(nome))')
+      .select('id, gasto_id, numero, valor_centavos, mes_referencia, gastos!inner(descricao, num_parcelas, encerrado_na_parcela, data_compra, tipo_id, cartao_id, tipos(nome), cartoes(nome))')
       .gte('mes_referencia', mesParaData(de))
       .lte('mes_referencia', mesParaData(ate))
       .order('id')
@@ -106,6 +109,7 @@ export async function carregarParcelas(supabase: Cliente, de: Mes, ate: Mes): Pr
       descricao: p.gastos.descricao,
       numero: p.numero,
       numParcelas: p.gastos.num_parcelas,
+      encerradoNaParcela: p.gastos.encerrado_na_parcela,
       dataCompra: p.gastos.data_compra,
     }))
     .sort((a, b) => b.dataCompra.localeCompare(a.dataCompra) || a.gastoId.localeCompare(b.gastoId))
