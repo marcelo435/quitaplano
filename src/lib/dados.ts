@@ -58,3 +58,16 @@ export async function carregarFaturasCartao(supabase: Cliente, cartaoId: string,
   }
   return [...porMes.values()]
 }
+
+/** Tipos (com URL da foto) e cartões para o formulário de gasto. */
+export async function carregarOpcoesGasto(supabase: Cliente) {
+  const [{ data: tipos }, { data: cartoes }] = await Promise.all([
+    supabase.from('tipos').select('id, nome, foto_path').order('nome'),
+    supabase.from('cartoes').select('id, nome').order('nome'),
+  ])
+  const urls = await urlsAssinadas(supabase, (tipos ?? []).map((t) => t.foto_path))
+  return {
+    tipos: (tipos ?? []).map((t) => ({ id: t.id, nome: t.nome, fotoUrl: t.foto_path ? urls.get(t.foto_path) ?? null : null })),
+    cartoes: cartoes ?? [],
+  }
+}

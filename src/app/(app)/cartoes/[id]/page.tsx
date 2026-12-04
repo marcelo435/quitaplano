@@ -32,7 +32,7 @@ export default async function AbaCartao({ params }: PageProps<'/cartoes/[id]'>) 
         {faturas.map((f, i) => (
           <section key={f.mes} className="cartao">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-semibold capitalize">
+              <h3 className="font-semibold first-letter:uppercase">
                 {nomeMes(f.mes)} {i === 0 && <span className="ml-1 rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium normal-case text-marca">atual</span>}
               </h3>
               <span className="font-semibold tabular-nums">{formatBRL(f.totalCentavos)}</span>
